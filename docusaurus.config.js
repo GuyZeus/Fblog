@@ -66,6 +66,8 @@ const config = {
 
   // 本地全文搜索：纯静态、无外部服务，适配 GitHub Pages
   plugins: [
+    // 首页精选区数据源：读取 blog 文章 front matter 的 featured 标记
+    [require.resolve('./src/plugins/featuredPosts.js'), {limit: 3}],
     [
       '@easyops-cn/docusaurus-search-local',
       /** @type {import('@easyops-cn/docusaurus-search-local').Options} */
@@ -87,8 +89,8 @@ const config = {
         defaultMode: 'light',
         respectPrefersColorScheme: true,
       },
-      // 社交分享卡片图（OG / Twitter），替换原先的 favicon.svg
-      image: 'img/og-image.png',
+      // 社交分享卡片图（OG / Twitter）：1200×630 JPEG，含站名与技术方向
+      image: 'img/og-image.jpg',
       // 全站默认 meta 标签（SEO / Open Graph / Twitter Card）
       metadata: [
         {

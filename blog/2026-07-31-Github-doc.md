@@ -4,7 +4,8 @@ date: 2026-07-31
 slug: Github-doc
 tags: [GitHub Pages, Docusaurus]
 authors: [guyzeus]
-description: 本文档说明如何把基于 **Docusaurus 3.10.2 重构后的 `Fblog` 个人博客部署到 GitHub Pages，并使用自定义域名 `blog.guyzeus.top`。
+description: 本文档说明如何把基于 Docusaurus 3.10.2 重构后的 Fblog 个人博客部署到 GitHub Pages，并使用自定义域名 blog.guyzeus.top。
+featured: true
 ---
 
 # Fblog 部署指南（GitHub Pages + Docusaurus）
@@ -26,7 +27,7 @@ Fblog/
 ├── sidebars.js
 ├── package.json
 ├── .gitignore
-└── DEPLOY.md                      # 本文档
+└── README.md                      # 仓库说明（部署细节见本文）
 ```
 
 
@@ -79,13 +80,21 @@ git push origin main
 
 **方式 A：A 记录（推荐）**
 ```
-
+类型   主机记录        记录值
+A      <子域名前缀>    185.199.108.153
+A      <子域名前缀>    185.199.109.153
+A      <子域名前缀>    185.199.110.153
+A      <子域名前缀>    185.199.111.153
 ```
 
 **方式 B：CNAME 记录**
 ```
-
+类型    主机记录        记录值
+CNAME   <子域名前缀>    名称.github.io
 ```
+
+> 四条 A 记录是 GitHub Pages 的官方地址，缺一条会让部分地区的访客解析失败；
+> 用根域名（主机记录填 `@`）时只能走 A 记录，CNAME 与 MX 等记录冲突。
 
 > 若不使用自定义域名，可跳过本节，改用 GitHub 默认地址（见第七节）。
 

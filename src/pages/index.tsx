@@ -1,8 +1,17 @@
 import Link from '@docusaurus/Link';
+import {usePluginData} from '@docusaurus/useGlobalData';
 import Layout from '@theme/Layout';
 import styles from './index.module.css';
 
 /* ===== 首页数据（保留原 index.html / 侧边栏全部内容） ===== */
+
+type FeaturedPost = {
+  to: string;
+  title: string;
+  date: string;
+  excerpt: string;
+  tags: string[];
+};
 
 const skills = [
   {label: '编程语言', tags: ['Java', 'JavaScript', 'HTML', 'CSS', 'SQL']},
@@ -38,36 +47,6 @@ const education = [
 const contact = [
   {label: '🌐 博客：', value: 'blog.guyzeus.top', href: 'https://blog.guyzeus.top'},
   {label: '💻 GitHub：', value: '@GuyZeus', href: 'https://github.com/GuyZeus'},
-];
-
-/* 首页精选文章：与 blog/ 下 3 篇博文保持一致（标题/标签/描述取自各文 front matter）。
-   注意：Docusaurus 3.10.2 的博客数据不进入 globalData，自定义首页无可靠 hook 自动读取，
-   故此处手动维护精选列表，新增文章时请同步更新。 */
-const posts = [
-  {
-    date: '2026年7月31日',
-    title: 'Github 部署博客上线',
-    excerpt:
-      '全程靠 HTML + CSS + JavaScript 手写打磨，依托 GitHub Pages 免费托管，从零实现属于自己的专属个人博客。',
-    tags: ['博客', 'GitHub Pages', 'HTML'],
-    to: '/blog/github-pages-blog-online',
-  },
-  {
-    date: '2026年7月31日',
-    title: '自制A-Nav导航站，GitHub Pages免费部署上线',
-    excerpt:
-      '分享我独立开发的个人导航项目 A-Nav，全程纯 HTML 手写，无任何前端框架，依托 GitHub Pages 免费托管。',
-    tags: ['导航站', 'GitHub Pages', 'HTML'],
-    to: '/blog/a-nav',
-  },
-  {
-    date: '2026年7月31日',
-    title: 'Fblog 部署指南（GitHub Pages + Docusaurus）',
-    excerpt:
-      '本文档说明如何把基于 Docusaurus 3.10.2 重构后的 Fblog 个人博客部署到 GitHub Pages，并使用自定义域名 blog.guyzeus.top。',
-    tags: ['GitHub Pages', 'Docusaurus'],
-    to: '/blog/Github-doc',
-  },
 ];
 
 /* ===== 结构化数据（JSON-LD），提升 SEO 收录与富媒体展示 ===== */
@@ -124,6 +103,10 @@ function PinIcon() {
 /* ===== 页面 ===== */
 
 export default function Home(): JSX.Element {
+  const {posts} = usePluginData('fblog-featured-posts', 'default', {
+    failfast: true,
+  }) as {posts: FeaturedPost[]};
+
   return (
     <Layout>
       <main>
@@ -221,9 +204,9 @@ export default function Home(): JSX.Element {
         </div>
       </section>
 
-      {/* 最新文章（精选，与 blog/ 内容保持一致） */}
+      {/* 精选文章：由 src/plugins/featuredPosts.js 从 blog/ front matter 读取 */}
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>📝 最新文章</h2>
+        <h2 className={styles.sectionTitle}>📝 精选文章</h2>
         <div className={styles.postGrid}>
           {posts.map((post) => (
             <Link className={styles.postCard} to={post.to} key={post.to}>
