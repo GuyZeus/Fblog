@@ -6,6 +6,7 @@ tags: [GitHub Pages, Docusaurus]
 authors: [guyzeus]
 description: 本文档说明如何把基于 Docusaurus 3.10.2 重构后的 Fblog 个人博客部署到 GitHub Pages，并使用自定义域名 blog.guyzeus.top。
 featured: true
+priority: 3
 ---
 
 # Fblog 部署指南（GitHub Pages + Docusaurus）

@@ -28,6 +28,23 @@ function isFeatured(post) {
   return post.metadata.frontMatter?.featured === true;
 }
 
+// 日期相同的文章之间，blog 插件的相对顺序取决于 glob 读文件的顺序，在 Windows
+// 和 CI 的 Linux 上并不一致，因此精选区一律以 front matter 的 priority 为准；
+// 未标记 priority 的排在已标记之后，彼此仍保持 blog 插件给出的日期倒序。
+function priorityOf(post) {
+  const value = Number(post.metadata.frontMatter?.priority);
+  return Number.isFinite(value) ? value : Number.POSITIVE_INFINITY;
+}
+
+function byPriority(a, b) {
+  const pa = priorityOf(a);
+  const pb = priorityOf(b);
+  if (pa === pb) {
+    return 0;
+  }
+  return pa < pb ? -1 : 1;
+}
+
 function toCard(post) {
   const {metadata} = post;
   return {
@@ -49,11 +66,11 @@ module.exports = function featuredPostsPlugin(context, options) {
       const blogContent = allContent[BLOG_PLUGIN_NAME]?.[blogPluginId];
       const posts = (blogContent?.blogPosts ?? []).filter(isShownOnHomepage);
       const featured = posts.filter(isFeatured);
+      // 一篇都没标记 featured 时退回取最新的 limit 篇，避免精选区整块消失。
+      const candidates = featured.length > 0 ? featured : posts;
 
-      // blog 插件按日期倒序返回，故未标记 featured 时退回取最新的 limit 篇，
-      // 避免新站阶段精选区整块消失。
       actions.setGlobalData({
-        posts: (featured.length > 0 ? featured : posts).slice(0, limit).map(toCard),
+        posts: candidates.sort(byPriority).slice(0, limit).map(toCard),
       });
     },
   };
