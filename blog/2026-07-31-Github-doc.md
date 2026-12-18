@@ -4,7 +4,7 @@ date: 2026-07-31
 slug: Github-doc
 tags: [GitHub Pages, Docusaurus]
 authors: [guyzeus]
-description: 本文档说明如何把基于 Docusaurus 3.10.2 重构后的 Fblog 个人博客部署到 GitHub Pages，并使用自定义域名 blog.guyzeus.top。
+description: 本文档说明如何用同一套 Docusaurus 3.10.2 源码，将 Fblog 同时部署为 EdgeOne 主站（https://blog.guyzeus.top）与 GitHub Pages 子路径站点（https://guyzeus.github.io/Fblog/），并介绍环境变量、GitHub Actions 与本地模拟构建。
 image: /img/og/Github-doc.jpg
 featured: true
 priority: 3
@@ -13,7 +13,7 @@ priority: 3
 # Fblog 部署指南（GitHub Pages + Docusaurus）
 {/* truncate */}
 
-本文档说明如何把基于 **Docusaurus 3.10.2** 重构后的 `Fblog` 个人博客部署到 GitHub Pages，并使用自定义域名 `blog.guyzeus.top`。
+本文档说明如何把基于 **Docusaurus 3.10.2** 重构后的 `Fblog` 个人博客部署为两个并存的站点：主站 `https://blog.guyzeus.top` 由 EdgeOne 托管（根路径，默认配置），GitHub Pages 子路径站点 `https://名称.github.io/Fblog/` 由 GitHub Actions 自动构建发布（构建时注入 `FBLOG_SITE_URL` / `FBLOG_SITE_BASE_URL`，完全独立可用）。
 
 ---
 
@@ -21,11 +21,12 @@ priority: 3
 
 ```
 Fblog/
-├── .github/workflows/deploy.yml   # GitHub Pages 自动部署工作流
+├── .github/workflows/deploy.yml   # GitHub Pages 自动部署工作流（Build 步骤注入子路径环境变量）
 ├── blog/                          # 博客文章（Markdown）
-├── src/                           # 首页与自定义组件、主题 CSS
-├── static/                        # 静态资源（含 CNAME）
-├── docusaurus.config.js           # 站点配置（url / baseUrl / 导航等）
+├── scripts/                       # 本地辅助脚本（如生成文章分享图）
+├── src/                           # 首页、自定义组件、主题覆盖、构建期插件
+├── static/                        # 静态资源（图标、文章分享图等；无 CNAME、无 robots.txt）
+├── docusaurus.config.js           # 站点配置（url / baseUrl 由环境变量驱动）
 ├── sidebars.js
 ├── package.json
 ├── .gitignore
@@ -37,9 +38,9 @@ Fblog/
 
 ## 二、部署前置条件
 
-- 已安装 Node.js 18+（工作流使用 Node 20）。
+- 已安装 Node.js 20+（工作流使用 Node 20）。
 - 已拥有 GitHub 仓库 `https://github.com/名称/Fblog.git`（分支 `main`）。
-- 已配置自定义域名 `域名`（或准备改用 GitHub 默认域名）。
+- GitHub Pages 站点使用 GitHub 默认域名 `https://名称.github.io/Fblog/`（项目仓库子路径），**不需要**在 GitHub Pages 中配置自定义域名；主站 `blog.guyzeus.top` 由 EdgeOne 独立托管（见第五节）。
 
 ---
 
@@ -70,43 +71,27 @@ git push origin main
 
 1. 打开仓库 **Settings → Pages**。
 2. **Source（构建与部署来源）** 选择 **GitHub Actions**（不要选 “Deploy from a branch”）。
-3. **Custom domain** 填写 `域名`：
-   - 项目已在 `static/CNAME` 写入该域名，GitHub 会自动识别并在每次部署后保留。
-   - 首次填写后点击 **Save**，GitHub 会发起域名所有权验证（需在 DNS 处加一条记录，见下一步）。
+3. **Custom domain 保持为空**：
+   - 本项目的 GitHub Pages 站点固定走默认子路径 `https://名称.github.io/Fblog/`，不再使用自定义域名，也不需要 `static/CNAME` 文件（已从仓库删除）。
+   - GitHub Actions 发布方式下，Pages 的域名以 Settings → Pages 中的 **Custom domain** 设置为准，而不是仓库里的文件；如果之前填写过域名，请清空并点击 **Save**，否则 Pages 会按自定义域名根路径提供子路径构建产物，导致资源 404。
 
 ---
 
 ## 五、域名 DNS 配置
 
-在域名服务商（如 Cloudflare、阿里云、腾讯云）处，为 `域名` 添加以下任一方式：
+GitHub Pages 子路径站点使用 GitHub 默认域名 `https://名称.github.io/Fblog/`，**无需添加任何 DNS 记录**。
 
-**方式 A：A 记录（推荐）**
-```
-类型   主机记录        记录值
-A      <子域名前缀>    185.199.108.153
-A      <子域名前缀>    185.199.109.153
-A      <子域名前缀>    185.199.110.153
-A      <子域名前缀>    185.199.111.153
-```
+主站 `blog.guyzeus.top` 由 EdgeOne 托管，其域名解析在 EdgeOne 控制台按接入指引配置（通常是 CNAME 指向 EdgeOne 提供的目标地址，HTTPS 证书也在 EdgeOne 侧管理），与 GitHub Pages 无关；不再需要为 GitHub Pages 配置 185.199.108.153 等 A 记录或指向 `名称.github.io` 的 CNAME 记录。
 
-**方式 B：CNAME 记录**
-```
-类型    主机记录        记录值
-CNAME   <子域名前缀>    名称.github.io
-```
-
-> 四条 A 记录是 GitHub Pages 的官方地址，缺一条会让部分地区的访客解析失败；
-> 用根域名（主机记录填 `@`）时只能走 A 记录，CNAME 与 MX 等记录冲突。
-
-> 若不使用自定义域名，可跳过本节，改用 GitHub 默认地址（见第七节）。
+> 两个站点共用同一套源码与同一个仓库：GitHub Pages 站点由 GitHub Actions 构建发布；EdgeOne 主站使用默认配置（不设置环境变量）构建即可，见第七节。
 
 ---
 
 ## 六、等待部署完成
 
 1. 推送后进入仓库 **Actions** 标签页，查看 `Deploy to GitHub Pages` 工作流。
-2. 包含两个 Job：`build`（构建 Docusaurus）→ `deploy`（发布到 Pages），均变绿即通过。
-3. 浏览器访问 **域名** 查看站点。
+2. 包含两个 Job：`build`（Lint、类型检查、按 `/Fblog/` 子路径构建 Docusaurus 并校验产物前缀）→ `deploy`（发布到 Pages），均变绿即通过。
+3. 浏览器访问 `https://名称.github.io/Fblog/` 查看 GitHub Pages 站点；主站 `https://blog.guyzeus.top` 由 EdgeOne 侧使用同一份源码（默认配置）构建发布。
 
 以后只要向 `main` 分支推送改动（新文章、配置调整等），就会**自动重新构建并部署**，无需手动操作。
 
@@ -114,19 +99,46 @@ CNAME   <子域名前缀>    名称.github.io
 
 ## 七、自定义域名 vs GitHub 默认域名
 
-当前 `docusaurus.config.js` 已按自定义域名配置：
+当前 `docusaurus.config.js` 不再写死域名与路径，而是由环境变量驱动；不设置变量时默认即 EdgeOne 主站（根路径）：
 
 ```js
-url: 'https://域名',
+// 默认值（不设置环境变量时）
+url: 'https://blog.guyzeus.top',
 baseUrl: '/',
 ```
 
-| 场景 | url | baseUrl | 附加操作 |
-| --- | --- | --- | --- |
-| 自定义域名（当前） | `域名` | `/` | 保留 `static/CNAME` |
-| GitHub 默认域名（项目仓库） | `https://名称.github.io` | `/Fblog/` | 删除 `static/CNAME` |
+GitHub Actions 只在 **Build website** 步骤注入 GitHub Pages 子路径站点所需的两个变量：
 
-> 注意：`baseUrl` 必须与访问路径一致。用项目仓库路径时若仍写 `/`，站内资源（CSS/JS/图片）会出现 404。
+```yaml
+env:
+  FBLOG_SITE_URL: https://guyzeus.github.io
+  FBLOG_SITE_BASE_URL: /Fblog/
+```
+
+| 站点 | FBLOG_SITE_URL | FBLOG_SITE_BASE_URL | 附加操作 |
+| --- | --- | --- | --- |
+| EdgeOne 主站（默认） | 不设置（默认 `https://blog.guyzeus.top`） | 不设置（默认 `/`） | EdgeOne 侧无需任何配置 |
+| GitHub Pages 子路径站点 | `https://guyzeus.github.io` | `/Fblog/` | workflow 已注入；不需要 CNAME，Settings → Pages 的 Custom domain 保持为空 |
+
+变量归一化规则：`FBLOG_SITE_URL` 自动 trim 并去掉末尾多余的 `/`；`FBLOG_SITE_BASE_URL` 自动 trim，空值退回 `/`，并保证以 `/` 开头、以 `/` 结尾且折叠连续斜杠（`/Fblog`、`Fblog/`、`/Fblog/` 均归一为 `/Fblog/`）。
+
+`url` / `baseUrl` 变化后，站点资源、站内链接、canonical / og:url、首页 JSON-LD、文章面包屑、站点地图（sitemap.xml）、`robots.txt`（由 `src/plugins/robots.js` 构建期生成）、Web App 清单与本地搜索索引都会自动适配子路径。
+
+> 注意：`baseUrl` 必须与访问路径一致。用项目仓库路径时若仍写 `/`，站内资源（CSS/JS/图片）会出现 404；工作流在构建后会校验 `build/index.html` 的资源带 `/Fblog/` 前缀，校验失败即中止发布。
+
+本地模拟 GitHub Pages 子路径构建：
+
+```bash
+# Git Bash（MSYS_NO_PATHCONV=1 防止 /Fblog/ 被路径转换）
+MSYS_NO_PATHCONV=1 FBLOG_SITE_URL=https://guyzeus.github.io FBLOG_SITE_BASE_URL=/Fblog/ npm run build
+```
+
+```powershell
+# PowerShell
+$env:FBLOG_SITE_URL='https://guyzeus.github.io'
+$env:FBLOG_SITE_BASE_URL='/Fblog/'
+npm run build
+```
 
 ---
 
@@ -135,9 +147,11 @@ baseUrl: '/',
 ```bash
 npm install        # 安装依赖（首次或依赖变更后）
 npm start          # 本地开发预览，带热更新，默认 http://localhost:3000
-npm run build      # 生成静态文件到 build/
+npm run build      # 生成静态文件到 build/（默认即 EdgeOne 主站配置）
 npm run serve      # 预览生产构建（build/）
 ```
+
+如需在本地预览 GitHub Pages 子路径站点，先按第七节示例设置 `FBLOG_SITE_URL` / `FBLOG_SITE_BASE_URL` 再执行 `npm run build`。
 
 ---
 
@@ -147,10 +161,10 @@ npm run serve      # 预览生产构建（build/）
   说明仓库没有提交 Docusaurus 源码（仍在跟踪旧静态站）。回到第三节重新 `git add -A` + commit + push。
 
 - **部署后样式/图片 404**
-  通常是 `baseUrl` 与访问路径不匹配，检查第七节配置。
+  通常是 `baseUrl` 与访问路径不匹配。GitHub Pages 子路径站点应确认 workflow 的 Build 步骤注入了 `FBLOG_SITE_BASE_URL=/Fblog/`，且 `build/index.html` 中的资源为 `/Fblog/assets/...`（工作流内置防呆校验）；EdgeOne 主站应确认没有设置这两个环境变量，保持默认 `/` 路径。
 
-- **自定义域名访问提示“不安全 / DNS 未生效”**
-  DNS 记录未生效（通常几分钟到几小时），或 GitHub Pages 自定义域名验证未通过，确认第五节记录正确且已保存 Custom domain。
+- **GitHub Pages 站点访问 404、样式丢失，或提示“不安全”**
+  先检查仓库 Settings → Pages 的 **Custom domain** 是否被填写：本项目 GitHub Pages 站点固定走默认子路径 `https://名称.github.io/Fblog/`，Custom domain 必须留空（仓库已不再使用 `static/CNAME`）；若误填，清空并保存后重新触发部署。主站 `blog.guyzeus.top` 的 HTTPS 证书与解析由 EdgeOne 控制台管理，若访问异常请检查 EdgeOne 侧接入配置。
 
 - **想彻底不用 GitHub Actions，改用分支部署**
   不推荐。Docusaurus 官方已弃用 `npm run deploy`（基于 `gh-pages` 分支）方式，GitHub Actions 更稳定且无需本地 token。
@@ -163,9 +177,10 @@ npm run serve      # 预览生产构建（build/）
 | --- | --- |
 | `git add -A && git commit -m "..." && git push origin main` | 提交并触发部署 |
 | `npm start` | 本地开发预览 |
-| `npm run build` | 生产构建 |
+| `npm run build` | 生产构建（默认 EdgeOne 主站配置） |
+| `MSYS_NO_PATHCONV=1 FBLOG_SITE_URL=https://guyzeus.github.io FBLOG_SITE_BASE_URL=/Fblog/ npm run build` | 本地模拟 GitHub Pages 子路径构建（Git Bash） |
 | `npm run serve` | 预览构建产物 |
 
 ---
 
-_最后更新：2026-07-31 · 适用于 Docusaurus 3.10.2 + GitHub Pages（GitHub Actions 部署）_
+_最后更新：2026-12-18 · 适用于 Docusaurus 3.10.2 + GitHub Pages（GitHub Actions 部署）_

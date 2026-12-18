@@ -1,6 +1,10 @@
 # Fblog
 
-GuyZeus 的个人博客源码，站点地址 <https://blog.guyzeus.top>，基于 **Docusaurus 3.10.2** 构建，托管在 GitHub Pages。
+GuyZeus 的个人博客源码，基于 **Docusaurus 3.10.2** 构建，同一套源码同时发布两个站点：
+
+- **主站（EdgeOne）**：<https://blog.guyzeus.top>，根路径部署，默认配置即可，不需要任何额外设置；
+- **GitHub Pages 子路径站点**：<https://guyzeus.github.io/Fblog/>，由 GitHub Actions 在构建时注入
+  `FBLOG_SITE_URL` / `FBLOG_SITE_BASE_URL` 生成，完全独立可用（资源、链接、站点地图、robots.txt、搜索索引均带 `/Fblog/` 前缀）。
 
 ## 目录结构
 
@@ -15,10 +19,11 @@ Fblog/
 │   ├── pages/index.tsx            # 首页（个人介绍 + 精选文章）
 │   ├── plugins/featuredPosts.js   # 首页精选文章数据源
 │   ├── plugins/relatedPosts.js    # 文章页「相关文章」数据源（按共享标签计算）
+│   ├── plugins/robots.js          # 构建期生成 robots.txt（Sitemap 地址随站点 url / baseUrl 变化）
 │   ├── components/RelatedPosts/   # 文章页「相关文章」区块组件
 │   ├── theme/                     # swizzle 出来的主题组件
-├── static/                        # 静态资源（含 CNAME、文章分享图 static/img/og/）
-├── docusaurus.config.js           # 站点配置（url / baseUrl / 导航 / 插件）
+├── static/                        # 静态资源（文章分享图 static/img/og/、图标、site.webmanifest 等；无 CNAME、无 robots.txt）
+├── docusaurus.config.js           # 站点配置（url / baseUrl 由环境变量驱动，导航 / 插件）
 └── sidebars.js
 ```
 
@@ -68,8 +73,35 @@ title / slug / date / tags 生成到 `static/img/og/<slug>.jpg`，只重做某�
 
 ## 部署
 
-推送到 `main` 即由 `.github/workflows/deploy.yml` 自动构建并发布，无需本地执行部署命令。
-完整流程（仓库设置、自定义域名 DNS、常见问题）见博客文章：
+同一套源码有两个部署目标，`docusaurus.config.js` 的 `url` / `baseUrl` 由环境变量驱动：
+
+| 环境变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `FBLOG_SITE_URL` | `https://blog.guyzeus.top` | 站点源地址，自动 trim 并去掉末尾多余 `/` |
+| `FBLOG_SITE_BASE_URL` | `/` | 访问路径前缀，归一化为以 `/` 开头、以 `/` 结尾并折叠连续 `/`（`/Fblog`、`Fblog/`、`/Fblog/` → `/Fblog/`） |
+
+- **EdgeOne 主站**：不设置上述变量直接构建，默认即为主站根路径行为（`https://blog.guyzeus.top/`），EdgeOne 侧无需任何配置。
+- **GitHub Pages 子路径站点**：`.github/workflows/deploy.yml` 只在 Build 步骤注入
+  `FBLOG_SITE_URL=https://guyzeus.github.io` 与 `FBLOG_SITE_BASE_URL=/Fblog/`，推送到 `main` 即自动构建并发布，
+  无需本地执行部署命令。工作流在构建后还会校验 `build/index.html` 的资源确实带 `/Fblog/` 前缀，防止变量未生效时发布坏站点。
+- **CNAME 不再使用**：仓库中原有的 `static/CNAME` 已删除（两个站点的域名不再依赖 GitHub Pages 自定义域名）。
+  仓库 **Settings → Pages → Custom domain 应保持为空**，否则 GitHub Pages 会按自定义域名根路径提供子路径构建产物，导致资源 404。
+- `robots.txt` 不再静态托管，由 `src/plugins/robots.js` 在构建期按最终站点配置生成到构建产物根目录
+  （默认：`Sitemap: https://blog.guyzeus.top/sitemap.xml`；GitHub Pages：`Sitemap: https://guyzeus.github.io/Fblog/sitemap.xml`）。
+
+本地模拟 GitHub Pages 子路径构建（Git Bash 需加 `MSYS_NO_PATHCONV=1`，否则 `/Fblog/` 可能被路径转换）：
+
+```bash
+# Git Bash
+MSYS_NO_PATHCONV=1 FBLOG_SITE_URL=https://guyzeus.github.io FBLOG_SITE_BASE_URL=/Fblog/ npm run build
+```
+
+```powershell
+# PowerShell
+$env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblog/'; npm run build
+```
+
+完整流程（仓库设置、域名解析、常见问题）见博客文章：
 [Fblog 部署指南（GitHub Pages + Docusaurus）](https://blog.guyzeus.top/blog/Github-doc)
 
 ---

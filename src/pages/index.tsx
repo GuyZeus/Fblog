@@ -1,4 +1,5 @@
 import Link from '@docusaurus/Link';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {usePluginData} from '@docusaurus/useGlobalData';
 import Layout from '@theme/Layout';
 import type {JSX} from 'react';
@@ -64,30 +65,34 @@ const contact = [
 ];
 
 /* ===== 结构化数据（JSON-LD），提升 SEO 收录与富媒体展示 ===== */
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebSite',
-      '@id': 'https://blog.guyzeus.top/#website',
-      url: 'https://blog.guyzeus.top',
-      name: "GuyZeus's Blog",
-      description:
-        '分享 Java、Spring Boot、前端、Docker、服务器运维等实践经验与踩坑记录。',
-      inLanguage: 'zh-CN',
-    },
-    {
-      '@type': 'Person',
-      '@id': 'https://blog.guyzeus.top/#person',
-      name: 'GuyZeus',
-      // 身份表述来自 blog/authors.yml 的 title
-      jobTitle: '软件技术专业在读学生 · 技术博主',
-      url: 'https://blog.guyzeus.top',
-      sameAs: ['https://github.com/GuyZeus'],
-      knowsAbout,
-    },
-  ],
-};
+// siteBase 由 siteConfig.url + siteConfig.baseUrl 去掉末尾斜杠得到：
+// 主站为 https://blog.guyzeus.top，GitHub Pages 子路径站点为 https://guyzeus.github.io/Fblog
+function buildJsonLd(siteBase: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${siteBase}/#website`,
+        url: siteBase,
+        name: "GuyZeus's Blog",
+        description:
+          '分享 Java、Spring Boot、前端、Docker、服务器运维等实践经验与踩坑记录。',
+        inLanguage: 'zh-CN',
+      },
+      {
+        '@type': 'Person',
+        '@id': `${siteBase}/#person`,
+        name: 'GuyZeus',
+        // 身份表述来自 blog/authors.yml 的 title
+        jobTitle: '软件技术专业在读学生 · 技术博主',
+        url: siteBase,
+        sameAs: ['https://github.com/GuyZeus'],
+        knowsAbout,
+      },
+    ],
+  };
+}
 
 /* ===== 社交图标 ===== */
 
@@ -123,6 +128,9 @@ export default function Home(): JSX.Element {
   const {posts} = usePluginData('fblog-featured-posts', 'default', {
     failfast: true,
   }) as {posts: FeaturedPost[]};
+  const {siteConfig} = useDocusaurusContext();
+  const siteBase = `${siteConfig.url}${siteConfig.baseUrl}`.replace(/\/+$/, '');
+  const jsonLd = buildJsonLd(siteBase);
 
   return (
     <Layout>

@@ -41,7 +41,21 @@ jobs:
         run: npm run typecheck
 
       - name: Build website
+        # GitHub Pages 站点位于子路径 /Fblog/，仅在此构建步骤注入；
+        # 不设置时 docusaurus.config.js 默认走 EdgeOne 主站（https://blog.guyzeus.top，根路径）。
+        env:
+          FBLOG_SITE_URL: https://guyzeus.github.io
+          FBLOG_SITE_BASE_URL: /Fblog/
         run: npm run build
+
+      - name: Verify GitHub Pages base path
+        # 防呆：确认构建产物确实按 /Fblog/ 子路径生成，避免环境变量未生效时发布坏站点
+        run: |
+          if grep -q '"/assets/' build/index.html; then
+            echo '错误：build/index.html 仍包含根路径资源 "/assets/，FBLOG_SITE_BASE_URL 未生效' >&2
+            exit 1
+          fi
+          grep -q '"/Fblog/assets/' build/index.html
 
       - name: Upload Build Artifact
         uses: actions/upload-pages-artifact@v3

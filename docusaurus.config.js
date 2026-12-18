@@ -3,16 +3,47 @@ const {themes} = require('prism-react-renderer');
 const lightCodeTheme = themes.github;
 const darkCodeTheme = themes.dracula;
 
+// 站点地址与部署路径由环境变量驱动，默认值保持 EdgeOne 主站（根路径）行为不变：
+// - FBLOG_SITE_URL：站点源地址，默认 https://blog.guyzeus.top（trim 并去掉末尾多余 /）。
+// - FBLOG_SITE_BASE_URL：访问路径前缀，默认 /（归一化为以 / 开头、以 / 结尾并折叠连续斜杠，
+//   /Fblog、Fblog/、/Fblog/ 均归一为 /Fblog/）。
+// GitHub Actions 只在 Build 步骤为 GitHub Pages 子路径站点注入这两个变量，
+// EdgeOne 与本地开发不设置时与现状完全一致。
+const DEFAULT_SITE_URL = 'https://blog.guyzeus.top';
+const DEFAULT_SITE_BASE_URL = '/';
+
+function resolveSiteUrl(value) {
+  const trimmed =
+    typeof value === 'string' ? value.trim().replace(/\/+$/, '') : '';
+  return trimmed || DEFAULT_SITE_URL;
+}
+
+function resolveBaseUrl(value) {
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+  if (!trimmed) {
+    return DEFAULT_SITE_BASE_URL;
+  }
+  const withLeadingSlash = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  const withTrailingSlash = withLeadingSlash.endsWith('/')
+    ? withLeadingSlash
+    : `${withLeadingSlash}/`;
+  return withTrailingSlash.replace(/\/{2,}/g, '/');
+}
+
+const siteUrl = resolveSiteUrl(process.env.FBLOG_SITE_URL);
+const baseUrl = resolveBaseUrl(process.env.FBLOG_SITE_BASE_URL);
+
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: "GuyZeus's Blog",
   tagline: '分享 Java、Spring Boot、前端、Docker 等技术文章',
   favicon: 'img/favicon.svg',
 
-  // 部署信息：使用自定义域名 blog.guyzeus.top，故 baseUrl 为根路径。
-  // 若改用 GitHub Pages 项目仓库（用户名.github.io/Fblog），请将 baseUrl 改为 '/Fblog/'。
-  url: 'https://blog.guyzeus.top',
-  baseUrl: '/',
+  // 部署信息：默认构建面向 EdgeOne 主站（https://blog.guyzeus.top，根路径）；
+  // GitHub Actions 在构建 GitHub Pages 子路径站点（https://guyzeus.github.io/Fblog/）时
+  // 仅通过 FBLOG_SITE_URL / FBLOG_SITE_BASE_URL 注入对应配置，主站无需任何配置。
+  url: siteUrl,
+  baseUrl,
   organizationName: 'GuyZeus',
   projectName: 'Fblog',
 
@@ -32,18 +63,19 @@ const config = {
   },
 
   // 站点图标与 Web App 清单（仅图标/manifest 元数据，不引入 service worker 或离线缓存）。
-  // baseUrl 为 '/'，href 直接写绝对路径；theme-color 已在上方 metadata 中声明，此处不重复。
+  // headTags 的 href 不会被 Docusaurus 自动加 baseUrl，需基于 baseUrl 手动拼接（根路径下与原绝对路径一致）；
+  // theme-color 已在上方 metadata 中声明，此处不重复。
   headTags: [
     {
       tagName: 'link',
-      attributes: {rel: 'manifest', href: '/site.webmanifest'},
+      attributes: {rel: 'manifest', href: `${baseUrl}site.webmanifest`},
     },
     {
       tagName: 'link',
       attributes: {
         rel: 'apple-touch-icon',
         sizes: '180x180',
-        href: '/img/apple-touch-icon.png',
+        href: `${baseUrl}img/apple-touch-icon.png`,
       },
     },
   ],
@@ -75,14 +107,19 @@ const config = {
           customCss: require.resolve('./src/css/custom.css'),
         },
         // 站点地图：classic 预设内置，这里细化收录策略。
-        // ignorePatterns 由 @docusaurus/plugin-sitemap 用 micromatch 匹配路由 path，
+        // ignorePatterns 由 @docusaurus/plugin-sitemap 用 micromatch 匹配路由 path（含 baseUrl 前缀），
         // 模式需写完整路径（原 '/tags/**' 匹配不到 /blog/tags 下的路由，实际未生效）。
         sitemap: {
           changefreq: 'weekly',
           priority: 0.5,
-          // 排除：标签总览页及其全部标签子页（'/blog/tags/**' 同时匹配 /blog/tags 本身）、
-          // 本地搜索页 /search、占位文档区（'/docs/**' 同时匹配带尾斜杠的 /docs/）。
-          ignorePatterns: ['/blog/tags/**', '/search', '/docs/**'],
+          // 排除：标签总览页及其全部标签子页（`${baseUrl}blog/tags/**` 同时匹配标签总览本身）、
+          // 本地搜索页、占位文档区（`${baseUrl}docs/**` 同时匹配带尾斜杠的 /docs/）。
+          // baseUrl 为 '/' 时与原先的 '/blog/tags/**'、'/search'、'/docs/**' 完全一致。
+          ignorePatterns: [
+            `${baseUrl}blog/tags/**`,
+            `${baseUrl}search`,
+            `${baseUrl}docs/**`,
+          ],
         },
       }),
     ],
@@ -90,6 +127,8 @@ const config = {
 
   // 本地全文搜索：纯静态、无外部服务，适配 GitHub Pages
   plugins: [
+    // 构建期生成 robots.txt：Sitemap 地址随 url / baseUrl 变化（主站根路径、GitHub Pages 子路径）
+    require.resolve('./src/plugins/robots.js'),
     // 首页精选区数据源：读取 blog 文章 front matter 的 featured 标记
     [require.resolve('./src/plugins/featuredPosts.js'), {limit: 3}],
     // 文章页「相关文章」数据源：按共享标签数计算，无相关文章时不渲染

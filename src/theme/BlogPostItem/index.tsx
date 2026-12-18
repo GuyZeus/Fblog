@@ -1,6 +1,7 @@
 import React, {type ReactNode} from 'react';
 import Head from '@docusaurus/Head';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import BlogPostItem from '@theme-original/BlogPostItem';
 import type BlogPostItemType from '@theme/BlogPostItem';
 import type {WrapperProps} from '@docusaurus/types';
@@ -14,6 +15,9 @@ export default function BlogPostItemWrapper(props: Props): ReactNode {
   // 仅在单篇博文页（非博文列表/首页）渲染评论区与面包屑结构化数据
   const {isBlogPostPage, metadata} = useBlogPost();
   const {siteConfig} = useDocusaurusContext();
+  // 站点可能部署在子路径（baseUrl 非 '/'），面包屑前两项用带 baseUrl 的绝对地址
+  const homeUrl = useBaseUrl('/', {absolute: true});
+  const blogUrl = useBaseUrl('/blog', {absolute: true});
 
   // 面包屑：首页 → 博客 → 当前文章；与内置 BlogPosting 并存，辅助搜索引擎展示层级
   const breadcrumbJsonLd = isBlogPostPage
@@ -25,13 +29,13 @@ export default function BlogPostItemWrapper(props: Props): ReactNode {
             '@type': 'ListItem',
             position: 1,
             name: '首页',
-            item: `${siteConfig.url}/`,
+            item: homeUrl,
           },
           {
             '@type': 'ListItem',
             position: 2,
             name: '博客',
-            item: `${siteConfig.url}/blog`,
+            item: blogUrl,
           },
           {
             '@type': 'ListItem',

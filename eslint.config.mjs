@@ -19,7 +19,12 @@ export default tseslint.config(
     files: ['*.js', 'src/plugins/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
-      globals: {__dirname: 'readonly', module: 'writable', require: 'readonly'},
+      globals: {
+        __dirname: 'readonly',
+        module: 'writable',
+        require: 'readonly',
+        process: 'readonly',
+      },
     },
     rules: {'@typescript-eslint/no-require-imports': 'off'},
   },

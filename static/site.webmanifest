@@ -4,12 +4,12 @@
   "description": "GuyZeus 的技术博客，分享 Java、Spring Boot、前端、Docker、服务器运维等实践经验与踩坑记录。",
   "icons": [
     {
-      "src": "/img/android-chrome-192x192.png",
+      "src": "img/android-chrome-192x192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/img/android-chrome-512x512.png",
+      "src": "img/android-chrome-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
@@ -17,6 +17,6 @@
   "theme_color": "#4263eb",
   "background_color": "#ffffff",
   "display": "standalone",
-  "start_url": "/",
+  "start_url": "./",
   "lang": "zh-CN"
 }
