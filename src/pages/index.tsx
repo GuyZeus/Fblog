@@ -1,6 +1,7 @@
 import Link from '@docusaurus/Link';
 import {usePluginData} from '@docusaurus/useGlobalData';
 import Layout from '@theme/Layout';
+import type {JSX} from 'react';
 import styles from './index.module.css';
 
 /* ===== 首页数据（保留原 index.html / 侧边栏全部内容） ===== */
@@ -23,10 +24,23 @@ const skills = [
   },
 ];
 
+// Person.knowsAbout 数据源：从首页技术栈去重（HTML5/CSS3 归并为 HTML/CSS）
+const skillAlias: Record<string, string> = {HTML5: 'HTML', CSS3: 'CSS'};
+const knowsAbout = Array.from(
+  new Set(
+    skills.flatMap((group) =>
+      group.tags.map((tag) => skillAlias[tag] ?? tag),
+    ),
+  ),
+);
+
 const doing = [
-  '✍️ 运营个人博客 blog.guyzeus.top，基于 GitHub Pages 部署',
-  '🗂️ 运营 A-Nav 导航站 nav.guyzeus.top，纯 HTML 手写，无任何前端框架，依托 GitHub Pages 免费托管',
-  '🔧 折腾服务器运维，1Panel / OpenResty 日常',
+  {icon: '✍️', text: '运营个人博客 blog.guyzeus.top，基于 GitHub Pages 部署'},
+  {
+    icon: '🗂️',
+    text: '运营 A-Nav 导航站 nav.guyzeus.top，纯 HTML 手写，无任何前端框架，依托 GitHub Pages 免费托管',
+  },
+  {icon: '🔧', text: '折腾服务器运维，1Panel / OpenResty 日常'},
 ];
 
 const education = [
@@ -45,8 +59,8 @@ const education = [
 ];
 
 const contact = [
-  {label: '🌐 博客：', value: 'blog.guyzeus.top', href: 'https://blog.guyzeus.top'},
-  {label: '💻 GitHub：', value: '@GuyZeus', href: 'https://github.com/GuyZeus'},
+  {icon: '🌐', label: '博客：', value: 'blog.guyzeus.top', href: 'https://blog.guyzeus.top'},
+  {icon: '💻', label: 'GitHub：', value: '@GuyZeus', href: 'https://github.com/GuyZeus'},
 ];
 
 /* ===== 结构化数据（JSON-LD），提升 SEO 收录与富媒体展示 ===== */
@@ -66,8 +80,11 @@ const jsonLd = {
       '@type': 'Person',
       '@id': 'https://blog.guyzeus.top/#person',
       name: 'GuyZeus',
+      // 身份表述来自 blog/authors.yml 的 title
+      jobTitle: '软件技术专业在读学生 · 技术博主',
       url: 'https://blog.guyzeus.top',
       sameAs: ['https://github.com/GuyZeus'],
+      knowsAbout,
     },
   ],
 };
@@ -132,7 +149,7 @@ export default function Home(): JSX.Element {
             className={styles.socialBtn}
             href="https://github.com/GuyZeus"
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             title="GitHub"
             aria-label="GitHub">
             <GitHubIcon />
@@ -141,7 +158,7 @@ export default function Home(): JSX.Element {
             className={styles.socialBtn}
             href="https://blog.guyzeus.top"
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             title="博客"
             aria-label="博客">
             <BlogIcon />
@@ -149,14 +166,18 @@ export default function Home(): JSX.Element {
         </div>
       </section>
 
-      {/* 关于我 */}
+      {/* 关于我（标题与列表中的 emoji 为纯装饰，对读屏隐藏） */}
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>👋 关于我</h2>
+        <h2 className={styles.sectionTitle}>
+          <span aria-hidden="true">👋</span> 关于我
+        </h2>
         <p className={styles.paragraph}>
           一个软件技术专业的在读学生，也是个爱折腾的技术博主。喜欢用代码解决问题，也喜欢把踩过的坑写出来分享给别人。
         </p>
 
-        <h2 className={styles.sectionTitle}>🛠️ 技术栈</h2>
+        <h2 className={styles.sectionTitle}>
+          <span aria-hidden="true">🛠️</span> 技术栈
+        </h2>
         {skills.map((group) => (
           <div className={styles.skillGroup} key={group.label}>
             <p className={styles.skillLabel}>{group.label}</p>
@@ -170,21 +191,27 @@ export default function Home(): JSX.Element {
           </div>
         ))}
 
-        <h2 className={styles.sectionTitle}>🚀 正在做</h2>
+        <h2 className={styles.sectionTitle}>
+          <span aria-hidden="true">🚀</span> 正在做
+        </h2>
         <ul className={styles.doingList}>
           {doing.map((item) => (
-            <li key={item}>{item}</li>
+            <li key={item.text}>
+              <span aria-hidden="true">{item.icon}</span> {item.text}
+            </li>
           ))}
         </ul>
 
-        <h2 className={styles.sectionTitle}>🎓 教育背景</h2>
+        <h2 className={styles.sectionTitle}>
+          <span aria-hidden="true">🎓</span> 教育背景
+        </h2>
         <div className={styles.educationGrid}>
           {education.map((edu) => (
             <a
               className={styles.eduCard}
               href={edu.url}
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               key={edu.school}>
               <div className={styles.eduSchool}>{edu.school}</div>
               <div className={styles.eduMajor}>{edu.major}</div>
@@ -193,11 +220,13 @@ export default function Home(): JSX.Element {
           ))}
         </div>
 
-        <h2 className={styles.sectionTitle}>📮 联系我</h2>
+        <h2 className={styles.sectionTitle}>
+          <span aria-hidden="true">📮</span> 联系我
+        </h2>
         <div className={styles.contactGrid}>
           {contact.map((c) => (
             <a className={styles.contactCard} href={c.href} key={c.value}>
-              {c.label}
+              <span aria-hidden="true">{c.icon}</span> {c.label}
               <span style={{fontWeight: 400}}>{c.value}</span>
             </a>
           ))}
@@ -206,7 +235,9 @@ export default function Home(): JSX.Element {
 
       {/* 精选文章：由 src/plugins/featuredPosts.js 从 blog/ front matter 读取 */}
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>📝 精选文章</h2>
+        <h2 className={styles.sectionTitle}>
+          <span aria-hidden="true">📝</span> 精选文章
+        </h2>
         <div className={styles.postGrid}>
           {posts.map((post) => (
             <Link className={styles.postCard} to={post.to} key={post.to}>

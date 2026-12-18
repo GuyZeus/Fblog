@@ -11,7 +11,7 @@ import useIsBrowser from '@docusaurus/useIsBrowser';
  * theme 跟随 Docusaurus 明暗模式（useColorMode），比 preferred_color_scheme
  * 更贴合站点主题切换。
  */
-export default function Comments(): JSX.Element | null {
+export default function Comments(): React.JSX.Element | null {
   const isBrowser = useIsBrowser();
   const { colorMode } = useColorMode();
 

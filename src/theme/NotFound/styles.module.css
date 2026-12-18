@@ -1,0 +1,95 @@
+/* 自定义 404 页样式：复用站点 --ifm-* / --gz-* 变量，自动适配明暗主题 */
+
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 4.5rem 1.25rem 5rem;
+  text-align: center;
+}
+
+.code {
+  margin: 0;
+  font-size: clamp(4.5rem, 18vw, 7.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  background: var(--gz-accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.title {
+  margin: 1rem 0 0.65rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--ifm-color-content);
+}
+
+.text {
+  margin: 0 auto 1.75rem;
+  max-width: 440px;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: var(--ifm-color-content-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.55rem 1.25rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.primary {
+  color: #fff;
+  background: var(--gz-accent-gradient);
+  box-shadow: var(--gz-shadow-md);
+}
+
+.primary:hover {
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow: var(--gz-shadow-lg);
+}
+
+.secondary {
+  color: var(--ifm-color-content);
+  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--ifm-color-emphasis-300);
+}
+
+.secondary:hover {
+  color: var(--ifm-color-content);
+  border-color: var(--ifm-color-primary);
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow: var(--gz-shadow-md);
+}
+
+/* 窄屏：入口纵向铺满，方便点按 */
+@media (max-width: 480px) {
+  .wrap {
+    padding: 3rem 1rem 4rem;
+  }
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

@@ -16,10 +16,13 @@ const config = {
   organizationName: 'GuyZeus',
   projectName: 'Fblog',
 
-  onBrokenLinks: 'warn',
+  // 断链门禁：站内死链、失效锚点、Markdown 相对链接失效均令构建失败，
+  // 避免坏链接随部署上线（如需临时放行，改回 'warn' 并在修复后恢复）。
+  onBrokenLinks: 'throw',
+  onBrokenAnchors: 'throw',
   markdown: {
     hooks: {
-      onBrokenMarkdownLinks: 'warn',
+      onBrokenMarkdownLinks: 'throw',
     },
   },
 
@@ -27,6 +30,23 @@ const config = {
     defaultLocale: 'zh-Hans',
     locales: ['zh-Hans'],
   },
+
+  // 站点图标与 Web App 清单（仅图标/manifest 元数据，不引入 service worker 或离线缓存）。
+  // baseUrl 为 '/'，href 直接写绝对路径；theme-color 已在上方 metadata 中声明，此处不重复。
+  headTags: [
+    {
+      tagName: 'link',
+      attributes: {rel: 'manifest', href: '/site.webmanifest'},
+    },
+    {
+      tagName: 'link',
+      attributes: {
+        rel: 'apple-touch-icon',
+        sizes: '180x180',
+        href: '/img/apple-touch-icon.png',
+      },
+    },
+  ],
 
   presets: [
     [
@@ -54,11 +74,15 @@ const config = {
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
-        // 站点地图：classic 预设内置，这里细化收录策略
+        // 站点地图：classic 预设内置，这里细化收录策略。
+        // ignorePatterns 由 @docusaurus/plugin-sitemap 用 micromatch 匹配路由 path，
+        // 模式需写完整路径（原 '/tags/**' 匹配不到 /blog/tags 下的路由，实际未生效）。
         sitemap: {
           changefreq: 'weekly',
           priority: 0.5,
-          ignorePatterns: ['/tags/**'],
+          // 排除：标签总览页及其全部标签子页（'/blog/tags/**' 同时匹配 /blog/tags 本身）、
+          // 本地搜索页 /search、占位文档区（'/docs/**' 同时匹配带尾斜杠的 /docs/）。
+          ignorePatterns: ['/blog/tags/**', '/search', '/docs/**'],
         },
       }),
     ],
@@ -132,6 +156,11 @@ const config = {
             title: '博客',
             items: [
               {label: '全部文章', to: '/blog'},
+              {label: '归档', to: '/blog/archive'},
+              // rss.xml 由博客插件在构建产物的 postBuild 阶段生成，不在路由表中；
+              // 用 pathname:// 声明为静态资源链接，避开 onBrokenLinks 的站内路由校验，
+              // 渲染后的 href 仍为 /blog/rss.xml（见 @docusaurus/Link 对 pathname:// 的处理）。
+              {label: 'RSS', href: 'pathname:///blog/rss.xml'},
             ],
           },
           {

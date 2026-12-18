@@ -1,4 +1,6 @@
 import React, {type ReactNode} from 'react';
+import Head from '@docusaurus/Head';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import BlogPostItem from '@theme-original/BlogPostItem';
 import type BlogPostItemType from '@theme/BlogPostItem';
 import type {WrapperProps} from '@docusaurus/types';
@@ -8,12 +10,48 @@ import Comments from '@site/src/components/Comments';
 type Props = WrapperProps<typeof BlogPostItemType>;
 
 export default function BlogPostItemWrapper(props: Props): ReactNode {
-  // 仅在单篇博文页（非博文列表/首页）渲染评论区
-  const {isBlogPostPage} = useBlogPost();
+  // 仅在单篇博文页（非博文列表/首页）渲染评论区与面包屑结构化数据
+  const {isBlogPostPage, metadata} = useBlogPost();
+  const {siteConfig} = useDocusaurusContext();
+
+  // 面包屑：首页 → 博客 → 当前文章；与内置 BlogPosting 并存，辅助搜索引擎展示层级
+  const breadcrumbJsonLd = isBlogPostPage
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: '首页',
+            item: `${siteConfig.url}/`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: '博客',
+            item: `${siteConfig.url}/blog`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: metadata.title,
+            item: `${siteConfig.url}${metadata.permalink}`,
+          },
+        ],
+      }
+    : null;
 
   return (
     <>
       <BlogPostItem {...props} />
+      {isBlogPostPage && (
+        <Head>
+          <script type="application/ld+json">
+            {JSON.stringify(breadcrumbJsonLd)}
+          </script>
+        </Head>
+      )}
       {isBlogPostPage && <Comments />}
     </>
   );
