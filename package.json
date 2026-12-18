@@ -11,6 +11,7 @@
     "serve": "docusaurus serve",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "og": "python scripts/generate-og.py",
     "write-heading-ids": "docusaurus write-heading-ids"
   },
   "dependencies": {

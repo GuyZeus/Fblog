@@ -92,16 +92,26 @@ const config = {
   plugins: [
     // 首页精选区数据源：读取 blog 文章 front matter 的 featured 标记
     [require.resolve('./src/plugins/featuredPosts.js'), {limit: 3}],
+    // 文章页「相关文章」数据源：按共享标签数计算，无相关文章时不渲染
+    [require.resolve('./src/plugins/relatedPosts.js'), {limit: 2}],
     [
       '@easyops-cn/docusaurus-search-local',
       /** @type {import('@easyops-cn/docusaurus-search-local').Options} */
       ({
+        // indexPages 不开：插件会跳过首页/404/search，而 docs 在 indexDocs=false 时会落入
+        // indexPages 分支，等于把仅为搜索而存在的占位 /docs/ 页重新纳入索引。
         indexDocs: false,
         indexBlog: true,
         indexPages: false,
         searchBarPosition: 'navbar',
         hashed: true,
         language: 'zh',
+        // 默认会把 /blog/archive 与 /blog/authors 也收录成无标题条目（route 为去掉 baseUrl
+        // 与尾部斜杠的路径，字符串为精确匹配），这里排除；/blog 列表与标签页插件本身已跳过。
+        ignoreFiles: ['blog/archive', 'blog/authors'],
+        // 跳转到目标页后高亮命中词；搜索结果展示标题层级路径（便于区分同名小节）
+        highlightSearchTermsOnTargetPage: true,
+        explicitSearchResultPath: true,
       }),
     ],
   ],

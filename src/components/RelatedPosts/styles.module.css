@@ -1,0 +1,149 @@
+/* 文章页「相关文章」样式：呼应首页 postCard，复用 --ifm-* / --gz-* 变量适配明暗主题 */
+
+.wrap {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ifm-toc-border-color);
+}
+
+.title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ifm-color-content);
+  margin: 0 0 1rem;
+  padding-bottom: 0.5rem;
+  position: relative;
+}
+
+.title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 44px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--gz-accent-gradient);
+}
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.grid > li {
+  display: flex;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1rem 1.15rem 0.95rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+  background: var(--ifm-background-color);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--gz-accent-gradient);
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: var(--ifm-color-primary);
+  box-shadow: var(--gz-shadow-lg);
+  transform: translateY(-3px);
+}
+
+.card:hover::before,
+.card:focus-within::before {
+  opacity: 1;
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--ifm-color-content-secondary);
+  margin-bottom: 0.35rem;
+}
+
+.date::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gz-accent-gradient);
+  flex-shrink: 0;
+}
+
+.cardTitle {
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ifm-color-content);
+  text-decoration: none;
+}
+
+/* 伪元素拉伸覆盖整张卡片：点击任意位置都进入文章，但链接的可访问名称仍只有标题 */
+.cardTitle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.cardTitle:hover,
+.cardTitle:focus {
+  color: var(--ifm-color-primary);
+  text-decoration: none;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.65rem;
+}
+
+.tag {
+  font-size: 0.7rem;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(66, 99, 235, 0.1);
+  color: var(--ifm-color-primary);
+  border: 1px solid rgba(66, 99, 235, 0.25);
+}
+
+/* 窄屏：单列铺满，卡片间距收紧 */
+@media (max-width: 640px) {
+  .wrap {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+  .card {
+    padding: 0.9rem 1rem 0.85rem;
+  }
+}

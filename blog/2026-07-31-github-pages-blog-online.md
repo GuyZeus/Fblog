@@ -5,6 +5,7 @@ slug: github-pages-blog-online
 tags: [博客, GitHub Pages, HTML]
 authors: [guyzeus]
 description: 全程靠 HTML + CSS + JavaScript 手写打磨，依托 GitHub Pages 免费托管，从零实现属于自己的专属个人博客。
+image: /img/og/github-pages-blog-online.jpg
 featured: true
 priority: 1
 ---
