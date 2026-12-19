@@ -1,6 +1,9 @@
-/* 自定义 404 页样式：复用站点 --ifm-* / --gz-* 变量，自动适配明暗主题 */
+/* 自定义 404 页样式：复用站点 --ifm-* / --gz-* 令牌，自动适配明暗主题 */
 
 .wrap {
+  /* Layout 的 main-wrapper 是列向 flex 容器；带左右 auto margin 的 flex 子项
+     会被收缩为 fit-content，需要显式 width: 100% 才能撑到 max-width。 */
+  width: 100%;
   max-width: 640px;
   margin: 0 auto;
   padding: 4.5rem 1.25rem 5rem;
@@ -13,7 +16,7 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.04em;
-  background: var(--gz-accent-gradient);
+  background: var(--gz-title-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -22,8 +25,10 @@
 
 .title {
   margin: 1rem 0 0.65rem;
-  font-size: 1.6rem;
+  font-size: clamp(1.5rem, 4vw, 1.8rem);
   font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
   color: var(--ifm-color-content);
 }
 
@@ -53,7 +58,8 @@
   font-size: 0.95rem;
   font-weight: 600;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease,
+    border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .primary {
@@ -66,17 +72,17 @@
   color: #fff;
   text-decoration: none;
   transform: translateY(-2px);
-  box-shadow: var(--gz-shadow-lg);
+  box-shadow: var(--gz-shadow-card-hover);
 }
 
 .secondary {
   color: var(--ifm-color-content);
-  background: var(--ifm-background-surface-color);
-  border: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--gz-card-bg);
+  border: 1px solid var(--gz-border);
 }
 
 .secondary:hover {
-  color: var(--ifm-color-content);
+  color: var(--gz-accent-text);
   border-color: var(--ifm-color-primary);
   text-decoration: none;
   transform: translateY(-2px);
@@ -91,5 +97,12 @@
   .actions {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary:hover,
+  .secondary:hover {
+    transform: none;
   }
 }

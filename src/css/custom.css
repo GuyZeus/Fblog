@@ -2,6 +2,11 @@
  * GuyZeus's Blog — Docusaurus 主题定制
  * 将原站点的配色 / 明暗主题映射到 Docusaurus(Infima) 的设计变量，
  * 以保留原站蓝紫渐变与深色模式观感。
+ *
+ * 结构约定：
+ * 1. 设计变量（:root / :root[data-theme="dark"]）统一收敛在本文件顶部的 --gz-* 与 --ifm-* 令牌中；
+ * 2. 全局组件样式仅使用 Infima 稳定类名、稳定属性选择器或本站自定义类名；
+ * 3. 页面级模块样式放在各自的 CSS Modules 中，不依赖 Docusaurus 哈希类名。
  */
 
 :root {
@@ -17,6 +22,46 @@
   /* 次要紫，用于渐变强调 */
   --gz-purple: #7950f2;
   --gz-accent-gradient: linear-gradient(135deg, #4263eb 0%, #7950f2 100%);
+  --gz-gradient-soft: linear-gradient(
+    135deg,
+    rgba(66, 99, 235, 0.07) 0%,
+    rgba(121, 80, 242, 0.07) 100%
+  );
+
+  /* 强调文字色：用于浅色底上的品牌色小字，保证对比度 ≥ 4.5:1 */
+  --gz-accent-text: #2f4dc9;
+
+  /* 大号渐变标题（首页 h1、404 数字等）：深色主题换用更亮的两端，确保清晰可读 */
+  --gz-title-gradient: linear-gradient(135deg, #4263eb 0%, #7950f2 100%);
+
+  /* 卡片 / 边框 / 分隔线 / 阴影 */
+  --gz-card-bg: #ffffff;
+  --gz-border: #e4e7f1;
+  --gz-divider: #e9ecf4;
+  --gz-shadow-card-hover: 0 14px 34px rgba(35, 48, 110, 0.12);
+
+  /* 品牌浅色胶囊（标签、计数徽标、导航 hover 底） */
+  --gz-pill-bg: rgba(66, 99, 235, 0.08);
+  --gz-pill-border: rgba(66, 99, 235, 0.22);
+  --gz-pill-text: #2f4dc9;
+  --gz-badge-bg: rgba(66, 99, 235, 0.16);
+  --gz-badge-text: #273fae;
+  --gz-pill-hover-shadow: 0 4px 14px rgba(66, 99, 235, 0.28);
+
+  /* 首页 Hero 浅色光晕（非常淡，不影响文字对比度） */
+  --gz-hero-glow-a: rgba(66, 99, 235, 0.1);
+  --gz-hero-glow-b: rgba(121, 80, 242, 0.05);
+
+  /* 正文排版细节 */
+  --gz-blockquote-bg: rgba(66, 99, 235, 0.05);
+  --gz-table-head-bg: #f1f4fb;
+  --gz-table-stripe-bg: #f8f9fd;
+  --gz-code-border: #e3e7f0;
+  --gz-inline-code-bg: rgba(201, 42, 42, 0.06);
+  --gz-inline-code-border: rgba(201, 42, 42, 0.14);
+
+  /* 页脚（始终为深色样式） */
+  --gz-footer-bg: #12121c;
 
   /* 基础排版 */
   --ifm-code-font-size: 95%;
@@ -40,10 +85,17 @@
 
   /* 代码块高亮行 */
   --docusaurus-highlighted-code-line-bg: rgba(66, 99, 235, 0.08);
+
+  /* 导航栏搜索框（Infima 变量） */
+  --ifm-navbar-search-input-background-color: #f1f3f5;
+  --ifm-navbar-search-input-color: #1a1a2e;
+  --ifm-navbar-search-input-placeholder-color: #5f6672;
 }
 
-/* ===== 深色主题，对应原 [data-theme="dark"] ===== */
-[data-theme="dark"] {
+/* ===== 深色主题，对应原 html[data-theme="dark"] =====
+   选择器需带上 :root，才能压过 Infima 自带的 html[data-theme='dark']
+   令牌（否则深色下的文字 / 背景 / 表面色会被主题默认值覆盖）。 */
+:root[data-theme="dark"] {
   --ifm-color-primary: #74c0fc;
   --ifm-color-primary-dark: #4eaefb;
   --ifm-color-primary-darker: #3aa3fa;
@@ -54,6 +106,38 @@
 
   --gz-purple: #7950f2;
   --gz-accent-gradient: linear-gradient(135deg, #4263eb 0%, #7950f2 100%);
+  --gz-gradient-soft: linear-gradient(
+    135deg,
+    rgba(116, 192, 252, 0.08) 0%,
+    rgba(121, 80, 242, 0.14) 100%
+  );
+
+  --gz-accent-text: #a5d8ff;
+  --gz-title-gradient: linear-gradient(135deg, #74c0fc 0%, #b197fc 100%);
+
+  --gz-card-bg: #1a1a25;
+  --gz-border: #2b2b3c;
+  --gz-divider: #262636;
+  --gz-shadow-card-hover: 0 16px 36px rgba(0, 0, 0, 0.55);
+
+  --gz-pill-bg: rgba(116, 192, 252, 0.14);
+  --gz-pill-border: rgba(116, 192, 252, 0.3);
+  --gz-pill-text: #a5d8ff;
+  --gz-badge-bg: rgba(116, 192, 252, 0.24);
+  --gz-badge-text: #cfe8ff;
+  --gz-pill-hover-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+
+  --gz-hero-glow-a: rgba(116, 192, 252, 0.12);
+  --gz-hero-glow-b: rgba(121, 80, 242, 0.1);
+
+  --gz-blockquote-bg: rgba(116, 192, 252, 0.07);
+  --gz-table-head-bg: #1f1f2c;
+  --gz-table-stripe-bg: #16161f;
+  --gz-code-border: #2b2b3c;
+  --gz-inline-code-bg: rgba(255, 107, 107, 0.12);
+  --gz-inline-code-border: rgba(255, 107, 107, 0.25);
+
+  --gz-footer-bg: #0f0f17;
 
   --ifm-background-color: #0f0f17;
   --ifm-background-surface-color: #1a1a25;
@@ -66,31 +150,13 @@
   --gz-shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.5);
 
   --docusaurus-highlighted-code-line-bg: rgba(116, 192, 252, 0.12);
+
+  --ifm-navbar-search-input-background-color: #1e1e2b;
+  --ifm-navbar-search-input-color: #e4e4ef;
+  --ifm-navbar-search-input-placeholder-color: #a9a9bc;
 }
 
-/* 顶部导航栏：阴影 + 渐变分隔条，强化品牌辨识度 */
-.navbar {
-  box-shadow: var(--gz-shadow-md);
-  border-bottom: 2px solid;
-  border-image: var(--gz-accent-gradient) 1;
-}
-
-/* 文章页标题颜色 */
-.markdown h1,
-.markdown h2,
-.markdown h3 {
-  color: var(--ifm-color-content);
-}
-
-/* 行内代码配色贴近原站（浅色 red、深色 red） */
-.markdown code {
-  color: #c92a2a;
-}
-[data-theme="dark"] .markdown code {
-  color: #ff6b6b;
-}
-
-/* ===== 可访问性与体验增强（优化项） ===== */
+/* ===== 可访问性与体验增强 ===== */
 html {
   scroll-behavior: smooth;
 }
@@ -124,6 +190,341 @@ html {
   background: var(--gz-accent-gradient);
 }
 
+/* ===== 顶部导航栏：阴影 + 渐变分隔条，品牌在左 / 导航居中 / 操作区在右 ===== */
+.navbar {
+  box-shadow: var(--gz-shadow-md);
+  border-bottom: 2px solid;
+  border-image: var(--gz-accent-gradient) 1;
+}
+
+/* 品牌区：hover 不变色闪烁、不加下划线，标题颜色平滑过渡 */
+.navbar__brand {
+  border-radius: 8px;
+}
+
+.navbar__brand:hover {
+  text-decoration: none;
+}
+
+.navbar__title {
+  font-weight: 700;
+  color: var(--ifm-color-content);
+  transition: color 0.2s ease;
+}
+
+.navbar__brand:hover .navbar__title {
+  color: var(--gz-accent-text);
+}
+
+.navbar__logo {
+  transition: transform 0.2s ease;
+}
+
+.navbar__brand:hover .navbar__logo {
+  transform: translateY(-1px);
+}
+
+/* 导航链接：胶囊 hover 底 + 激活态渐变短下划线 */
+.navbar .navbar__link {
+  position: relative;
+  padding: 0.35rem 0.75rem;
+  margin: 0 0.1rem;
+  border-radius: 999px;
+  color: var(--ifm-color-content-secondary);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.navbar .navbar__link:hover {
+  color: var(--gz-accent-text);
+  background: var(--gz-pill-bg);
+  text-decoration: none;
+}
+
+.navbar .navbar__link--active {
+  color: var(--gz-accent-text);
+  font-weight: 600;
+}
+
+.navbar .navbar__link--active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gz-accent-gradient);
+  transform: translateX(-50%);
+}
+
+/* Docusaurus 的 NavLink 按路径前缀匹配，to:'/' 的「关于」会在所有路由都带上
+   navbar__link--active。不改配置的前提下，仅在真正的首页（pages 插件的
+   html.plugin-pages）呈现「关于」的激活态；博客 / 文档 / 搜索 / 404 等路由忽略
+   这个伪激活样式（博客路由仍由「博客」自身的 active 高亮）。 */
+html:not(.plugin-pages)
+  .theme-layout-navbar-left
+  > .navbar__brand
+  + .navbar__link--active {
+  color: var(--ifm-color-content-secondary);
+  font-weight: var(--ifm-font-weight-semibold);
+}
+
+html:not(.plugin-pages)
+  .theme-layout-navbar-left
+  > .navbar__brand
+  + .navbar__link--active::after {
+  content: none;
+}
+
+html:not(.plugin-pages)
+  .theme-layout-navbar-left
+  > .navbar__brand
+  + .navbar__link--active:hover {
+  color: var(--gz-accent-text);
+}
+
+/* 导航栏搜索框：纯 CSS 胶囊化（不改变搜索插件配置与交互） */
+.navbar .navbar__search-input {
+  height: 2.25rem;
+  padding: 0 0.9rem 0 2.1rem;
+  border: 1px solid var(--gz-border);
+  border-radius: 999px;
+  background-color: var(--ifm-navbar-search-input-background-color);
+  color: var(--ifm-navbar-search-input-color);
+  font-size: 0.875rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.navbar .navbar__search-input::placeholder {
+  color: var(--ifm-navbar-search-input-placeholder-color);
+}
+
+.navbar .navbar__search-input:hover {
+  border-color: var(--gz-pill-border);
+}
+
+.navbar .navbar__search-input:focus {
+  border-color: var(--ifm-color-primary);
+  box-shadow: 0 0 0 3px var(--gz-pill-bg);
+}
+
+/* 桌面端：品牌固定左侧、「关于 / 博客」相对整条导航栏真正居中、右侧操作区靠右。
+   实现说明：Docusaurus 3.10.2 左侧容器类名为 .theme-layout-navbar-left（并非
+   .navbar__items--left），且原生只提供 left/right 两档位置。这里在桌面端把
+   .navbar__inner 改为 4 列网格 [1fr | 自动列 | 自动列 | 1fr]，令左容器
+   display: contents 使其子项成为网格项：品牌占第 1 列靠左，两个左导航项依次
+   占中间两列自动宽度列（两侧 1fr 等宽 ⇒ 组合中心恒为导航栏中心），右侧容器
+   占第 4 列靠右。移动端（<997px）不生效，汉堡菜单与折叠侧栏保持原样。 */
+@media (min-width: 997px) {
+  .navbar__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .theme-layout-navbar-left {
+    display: contents;
+  }
+
+  .theme-layout-navbar-left > .navbar__brand {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    margin-right: 0;
+  }
+
+  .theme-layout-navbar-left > .navbar__brand + .navbar__link {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .theme-layout-navbar-left > .navbar__brand + .navbar__link + .navbar__link {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .theme-layout-navbar-right {
+    grid-column: 4;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .navbar .navbar__search-input {
+    width: 13rem;
+  }
+}
+
+/* ===== 正文排版（文章页与 /docs 共用）：行高、标题层级、引用、表格、图片、代码块 ===== */
+.markdown {
+  line-height: 1.85;
+  color: var(--ifm-color-content);
+}
+
+@media (min-width: 997px) {
+  .markdown {
+    font-size: 16.5px;
+  }
+}
+
+.markdown > p,
+.markdown > ul,
+.markdown > ol,
+.markdown > blockquote,
+.markdown > table,
+.markdown > .theme-code-block {
+  margin-bottom: 1.15em;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  color: var(--ifm-color-content);
+  letter-spacing: -0.01em;
+}
+
+.markdown h2 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  margin-top: 2.25rem;
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--gz-divider);
+  position: relative;
+}
+
+/* h2 底部压一条品牌渐变短线，呼应 .gz-gradient-bar */
+.markdown h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 44px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gz-accent-gradient);
+}
+
+.markdown h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-top: 1.8rem;
+  margin-bottom: 0.75rem;
+}
+
+.markdown h4 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 1.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.markdown blockquote {
+  margin: 1.5rem 0;
+  padding: 0.85rem 1.1rem;
+  border-left: 3px solid var(--ifm-color-primary);
+  border-radius: 0 10px 10px 0;
+  background: var(--gz-blockquote-bg);
+  color: var(--ifm-color-content-secondary);
+  font-style: normal;
+}
+
+.markdown blockquote > p:last-child {
+  margin-bottom: 0;
+}
+
+/* 表格：表头底色、斑马纹、圆角外框；窄屏自身横向滚动，不撑破页面 */
+.markdown table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--gz-border);
+  border-radius: 12px;
+  border-collapse: collapse;
+  background: var(--gz-card-bg);
+  margin: 1.5rem 0;
+}
+
+.markdown table thead tr {
+  background: var(--gz-table-head-bg);
+}
+
+.markdown table thead th {
+  border-bottom: 1px solid var(--gz-border);
+}
+
+.markdown table tbody tr:nth-child(even) {
+  background: var(--gz-table-stripe-bg);
+}
+
+.markdown table tr:nth-child(2n) {
+  background-color: var(--gz-table-stripe-bg);
+}
+
+.markdown table th,
+.markdown table td {
+  padding: 0.65rem 0.9rem;
+  border-color: var(--gz-border);
+}
+
+/* 正文图片：圆角 + 细边 + 轻阴影，超宽自动缩放 */
+.markdown img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--gz-border);
+  box-shadow: var(--gz-shadow-md);
+}
+
+.markdown hr {
+  margin: 2.25rem 0;
+  height: 1px;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gz-border) 15%,
+    var(--gz-border) 85%,
+    transparent
+  );
+}
+
+/* 代码块：圆角 + 细边框 + 轻阴影（保留复制按钮与高亮行可用） */
+.theme-code-block {
+  border: 1px solid var(--gz-code-border);
+  border-radius: 12px;
+  box-shadow: var(--gz-shadow-md);
+  overflow: hidden;
+}
+
+.theme-code-block pre {
+  margin: 0;
+}
+
+.markdown code {
+  color: #c92a2a;
+}
+
+:root[data-theme="dark"] .markdown code {
+  color: #ff6b6b;
+}
+
+/* 代码块内的代码沿用 Prism 配色，不套用行内代码的红色 */
+.markdown pre code,
+:root[data-theme="dark"] .markdown pre code {
+  color: inherit;
+}
+
+.markdown :not(pre) > code {
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  border: 1px solid var(--gz-inline-code-border);
+  background: var(--gz-inline-code-bg);
+  font-weight: 500;
+}
+
 /* 正文链接：hover 时渐变下划线，强化品牌色 */
 .markdown a {
   text-decoration: none;
@@ -138,12 +539,354 @@ html {
   background-size: 100% 2px;
 }
 
-/* 评论区容器（Giscus）与正文分隔；预留高度与 giscus 挂载占位一致，减少进入视口插入时的布局跳动 */
+/* ===== 博客左侧「近期文章」侧栏（桌面端） =====
+   结构：aside.col.col--3 > nav.thin-scrollbar；标题为第一个 div，激活项带 aria-current="page" */
+aside.col--3 > nav.thin-scrollbar {
+  padding-right: 0.75rem;
+}
+
+aside.col--3 > nav.thin-scrollbar > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--gz-divider);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ifm-color-content);
+  letter-spacing: 0.01em;
+}
+
+aside.col--3 > nav.thin-scrollbar > div:first-child::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gz-accent-gradient);
+  flex-shrink: 0;
+}
+
+aside.col--3 > nav.thin-scrollbar h3 {
+  margin: 1rem 0 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ifm-color-content-secondary);
+}
+
+aside.col--3 > nav.thin-scrollbar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+aside.col--3 > nav.thin-scrollbar li {
+  margin: 0;
+}
+
+aside.col--3 > nav.thin-scrollbar a {
+  display: block;
+  padding: 0.45rem 0.65rem;
+  margin-bottom: 0.2rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ifm-color-content-secondary);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+aside.col--3 > nav.thin-scrollbar a:hover {
+  color: var(--gz-accent-text);
+  background: var(--gz-pill-bg);
+  text-decoration: none;
+}
+
+aside.col--3 > nav.thin-scrollbar a[aria-current="page"] {
+  color: var(--gz-accent-text);
+  font-weight: 600;
+  background: var(--gz-pill-bg);
+  box-shadow: inset 2px 0 0 var(--ifm-color-primary);
+}
+
+/* ===== 文章目录（右侧 TOC）：激活 / hover 指示 ===== */
+.table-of-contents {
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.table-of-contents.table-of-contents__left-border {
+  border-left: 2px solid var(--gz-divider);
+  padding-left: 0.75rem;
+}
+
+.table-of-contents__link {
+  display: block;
+  padding: 0.28rem 0.5rem;
+  border-radius: 6px;
+  color: var(--ifm-color-content-secondary);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.table-of-contents__link:hover {
+  color: var(--gz-accent-text);
+  background: var(--gz-pill-bg);
+  text-decoration: none;
+}
+
+.table-of-contents__link--active,
+.table-of-contents__link--active:hover {
+  color: var(--gz-accent-text);
+  font-weight: 600;
+  background: var(--gz-pill-bg);
+  box-shadow: inset 2px 0 0 var(--ifm-color-primary);
+}
+
+/* ===== 评论区容器（Giscus）与正文分隔；预留高度与 giscus 挂载占位一致，减少进入视口插入时的布局跳动 ===== */
 .gz-comments {
   margin-top: 2.5rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--ifm-toc-border-color);
   min-height: 150px;
+}
+
+/* ===== 页脚（始终深色）：间距、分隔与链接 hover 精修，不新增内容 ===== */
+.footer.footer--dark {
+  --ifm-footer-background-color: var(--gz-footer-bg);
+  --ifm-footer-color: #c9c9d9;
+  --ifm-footer-link-color: #c9c9d9;
+  --ifm-footer-link-hover-color: #ffffff;
+  --ifm-footer-title-color: #ffffff;
+  background-color: var(--gz-footer-bg);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.footer.footer--dark .footer__title {
+  margin-bottom: 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.footer.footer--dark .footer__item {
+  margin-top: 0.55rem;
+}
+
+.footer.footer--dark .footer__link-item {
+  color: var(--ifm-footer-link-color);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer.footer--dark .footer__link-item:hover {
+  color: var(--ifm-footer-link-hover-color);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.footer.footer--dark .footer__copyright {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: #a9a9be;
+}
+
+/* ===== 上一篇 / 下一篇与列表分页：统一品牌卡片按钮 ===== */
+.pagination-nav__link {
+  border: 1px solid var(--gz-border);
+  border-radius: 12px;
+  background: var(--gz-card-bg);
+  padding: 1rem 1.15rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.pagination-nav__link:hover {
+  border-color: var(--ifm-color-primary);
+  box-shadow: var(--gz-shadow-card-hover);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.pagination-nav__sublabel {
+  margin-bottom: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ifm-color-content-secondary);
+}
+
+.pagination-nav__label {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ifm-color-content);
+  transition: color 0.2s ease;
+}
+
+.pagination-nav__link:hover .pagination-nav__label {
+  color: var(--gz-accent-text);
+}
+
+/* 列表页（博客 / 标签）分页器：顶部留白；没有上一页/下一页时隐藏空 nav */
+html.blog-list-page .pagination-nav,
+html.blog-tags-post-list-page .pagination-nav {
+  margin-top: 2rem;
+}
+
+html.blog-list-page .pagination-nav:empty,
+html.blog-tags-post-list-page .pagination-nav:empty {
+  display: none;
+}
+
+/* ===== 博客标签胶囊（a[rel="tag"]） =====
+   用稳定属性选择器避免依赖 Docusaurus 哈希类名；文字与计数徽标对比度均 ≥ 4.5:1 */
+ul:has(> li > a[rel='tag']) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 0.8rem;
+  justify-content: center;
+  list-style: none;
+  padding: 0;
+}
+/* 标签胶囊：品牌浅色底 + 圆角 + hover 渐变填充 */
+a[rel='tag'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--gz-pill-border);
+  background: var(--gz-pill-bg);
+  color: var(--gz-pill-text);
+  font-size: 0.93rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+a[rel='tag']:hover,
+a[rel='tag']:focus-visible {
+  border-color: transparent;
+  background: var(--gz-accent-gradient);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: var(--gz-pill-hover-shadow);
+}
+/* 计数徽标 */
+a[rel='tag'] > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--gz-badge-bg);
+  color: var(--gz-badge-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+a[rel='tag']:hover > span,
+a[rel='tag']:focus-visible > span {
+  background: rgba(255, 255, 255, 0.94);
+  color: #273fae;
+}
+
+/* 文章页底部标签行：左对齐分组（覆盖上方通用标签列表的居中布局） */
+article footer .theme-blog-footer-edit-meta-row > .col {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.6rem;
+}
+
+article footer .theme-blog-footer-edit-meta-row b {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ifm-color-content-secondary);
+  white-space: nowrap;
+}
+
+article footer .theme-blog-footer-edit-meta-row ul {
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
+  gap: 0.5rem;
+}
+
+/* ===== 站内搜索页（/search）：仅按插件名作用域做纯样式统一，不改搜索插件逻辑 ===== */
+html[class*='docusaurus-search-local'] .container.margin-vert--lg {
+  max-width: 880px;
+}
+
+html[class*='docusaurus-search-local'] .container > h1 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.75rem, 2.6vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ifm-color-content);
+}
+
+html[class*='docusaurus-search-local'] input[type='search'] {
+  height: 46px;
+  padding: 0 1rem;
+  border: 1px solid var(--gz-border);
+  border-radius: 12px;
+  background: var(--gz-card-bg);
+  color: var(--ifm-color-content);
+  font-size: 1rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html[class*='docusaurus-search-local'] input[type='search']:focus {
+  border-color: var(--ifm-color-primary);
+  box-shadow: 0 0 0 3px var(--gz-pill-bg);
+}
+
+html[class*='docusaurus-search-local'] section > article {
+  position: relative;
+  margin-top: 1rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--gz-border);
+  border-radius: 12px;
+  background: var(--gz-card-bg);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+html[class*='docusaurus-search-local'] section > article:hover,
+html[class*='docusaurus-search-local'] section > article:focus-within {
+  border-color: var(--ifm-color-primary);
+  box-shadow: var(--gz-shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+html[class*='docusaurus-search-local'] section > article > h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+html[class*='docusaurus-search-local'] section > article > h2 a {
+  color: var(--ifm-color-content);
+  text-decoration: none;
+}
+
+html[class*='docusaurus-search-local'] section > article > h2 a:hover {
+  color: var(--gz-accent-text);
+}
+
+html[class*='docusaurus-search-local'] section > article > p {
+  margin: 0.45rem 0 0;
+  font-size: 0.86rem;
+  font-style: normal;
+  line-height: 1.65;
+  color: var(--ifm-color-content-secondary);
+}
+
+html[class*='docusaurus-search-local'] section > article mark {
+  padding: 0 0.15em;
+  border-radius: 4px;
+  background: var(--gz-pill-bg);
+  color: var(--gz-accent-text);
 }
 
 /* ===== 移动端：文档目录(TOC)与窄屏间距优化 ===== */
@@ -173,65 +916,32 @@ html {
   }
 }
 
-/* ===== 博客标签页（/blog/tags）美化 =====
-   用稳定属性选择器 a[rel="tag"]，避免依赖 Docusaurus 哈希类名（版本升级不易失效） */
-ul:has(> li > a[rel='tag']) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem 0.8rem;
-  justify-content: center;
-  list-style: none;
-  padding: 0;
-}
-/* 标签胶囊：品牌主色描边 + 圆角 + hover 渐变填充 */
-a[rel='tag'] {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.95rem;
-  border-radius: 999px;
-  border: 1px solid var(--ifm-color-emphasis-300);
-  background: var(--ifm-background-color);
-  color: var(--ifm-color-content);
-  font-size: 0.95rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-a[rel='tag']:hover {
-  border-color: transparent;
-  background: linear-gradient(135deg, #4263eb, #7950f2);
-  color: #fff;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(66, 99, 235, 0.28);
-}
-/* 计数徽标 */
-a[rel='tag'] > span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.3rem;
-  height: 1.3rem;
-  padding: 0 0.4rem;
-  border-radius: 999px;
-  background: var(--ifm-color-emphasis-200);
-  color: var(--ifm-color-content-secondary);
-  font-size: 0.75rem;
-  font-weight: 600;
-  transition: all 0.2s ease;
-}
-a[rel='tag']:hover > span {
-  background: rgba(255, 255, 255, 0.28);
-  color: #fff;
-}
+/* ===== 减少动态效果：统一关闭移动与动画（保留颜色反馈） ===== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 
-/* ===== 导航栏布局：品牌在左，「关于 / 博客」居中，GitHub 在右 =====
-   Docusaurus 原生导航项只有 left / right 两档，没有 center 位置，
-   这里用 flex 让左侧导航项组占据中间空间并居中（仅桌面端生效，
-   移动端导航项折叠进汉堡菜单，不受影响） */
-@media (min-width: 997px) {
-  .navbar__items--left {
-    flex: 1 1 auto;
-    justify-content: center;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .navbar__brand:hover .navbar__logo,
+  .navbar .navbar__link--active::after,
+  a[rel='tag']:hover,
+  a[rel='tag']:focus-visible,
+  .pagination-nav__link:hover,
+  html[class*='docusaurus-search-local'] section > article:hover,
+  html[class*='docusaurus-search-local'] section > article:focus-within {
+    transform: none !important;
+  }
+
+  .navbar .navbar__link--active::after {
+    transform: translateX(-50%) !important;
   }
 }

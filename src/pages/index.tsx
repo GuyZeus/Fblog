@@ -3,6 +3,21 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {usePluginData} from '@docusaurus/useGlobalData';
 import Layout from '@theme/Layout';
 import type {JSX} from 'react';
+import {
+  ArrowUpRightIcon,
+  BlogIcon,
+  CodeIcon,
+  CompassIcon,
+  FeatherIcon,
+  FileTextIcon,
+  GitHubIcon,
+  GlobeIcon,
+  GraduationCapIcon,
+  MailIcon,
+  MapIcon,
+  PinIcon,
+  ServerIcon,
+} from '@site/src/components/icons';
 import styles from './index.module.css';
 
 /* ===== 首页数据（保留原 index.html / 侧边栏全部内容） ===== */
@@ -35,16 +50,22 @@ const knowsAbout = Array.from(
   ),
 );
 
-const doing = [
+const doingIcons = {
+  blog: FeatherIcon,
+  nav: MapIcon,
+  ops: ServerIcon,
+} as const;
+
+const doing: {icon: keyof typeof doingIcons; text: string}[] = [
   {
-    icon: '✍️',
+    icon: 'blog',
     text: '运营个人博客 blog.guyzeus.top，基于 Docusaurus 构建，EdgeOne 与 GitHub Pages 双站点部署',
   },
   {
-    icon: '🗂️',
+    icon: 'nav',
     text: '运营 A-Nav 导航站 nav.guyzeus.top，纯 HTML 手写，无任何前端框架，依托 GitHub Pages 免费托管',
   },
-  {icon: '🔧', text: '折腾服务器运维，1Panel / OpenResty 日常'},
+  {icon: 'ops', text: '折腾服务器运维，1Panel / OpenResty 日常'},
 ];
 
 const education = [
@@ -62,8 +83,13 @@ const education = [
   },
 ];
 
+const contactIcons = {
+  globe: GlobeIcon,
+  github: GitHubIcon,
+} as const;
+
 type ContactItem = {
-  icon: string;
+  icon: keyof typeof contactIcons;
   label: string;
   value?: string;
   to?: string;
@@ -73,8 +99,13 @@ type ContactItem = {
 // 博客条目走站内链接（Link 会自动带 baseUrl），展示值在 Home() 中按当前站点动态生成；
 // GitHub 条目保持外链。
 const contact: ContactItem[] = [
-  {icon: '🌐', label: '博客：', to: '/'},
-  {icon: '💻', label: 'GitHub：', value: '@GuyZeus', href: 'https://github.com/GuyZeus'},
+  {icon: 'globe', label: '博客：', to: '/'},
+  {
+    icon: 'github',
+    label: 'GitHub：',
+    value: '@GuyZeus',
+    href: 'https://github.com/GuyZeus',
+  },
 ];
 
 /* ===== 结构化数据（JSON-LD），提升 SEO 收录与富媒体展示 ===== */
@@ -107,34 +138,6 @@ function buildJsonLd(siteBase: string) {
   };
 }
 
-/* ===== 社交图标 ===== */
-
-function GitHubIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
-    </svg>
-  );
-}
-
-function BlogIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-    </svg>
-  );
-}
-
-function PinIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-      <circle cx="12" cy="10" r="3" />
-    </svg>
-  );
-}
-
 /* ===== 页面 ===== */
 
 export default function Home(): JSX.Element {
@@ -150,139 +153,186 @@ export default function Home(): JSX.Element {
   return (
     <Layout>
       <main>
-      {/* 结构化数据：搜索引擎 / 富媒体卡片使用 */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd)}}
-      />
+        {/* 结构化数据：搜索引擎 / 富媒体卡片使用 */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{__html: JSON.stringify(jsonLd)}}
+        />
 
-      {/* Hero / 个人简介（原侧边栏 + 关于我头部） */}
-      <section className={styles.hero}>
-        <div className={styles.avatar}>GZ</div>
-        <h1 className={styles.name}>GuyZeus</h1>
-        <div className={styles.location}>
-          <PinIcon />
-          保定
-        </div>
-        <p className={styles.bio}>
-          一个软件技术专业的在读学生，也是个爱折腾的技术博主。喜欢用代码解决问题，也喜欢把踩过的坑写出来分享给别人。
-        </p>
-        <div className={styles.socials}>
-          <a
-            className={styles.socialBtn}
-            href="https://github.com/GuyZeus"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="GitHub"
-            aria-label="GitHub">
-            <GitHubIcon />
-          </a>
-          <Link
-            className={styles.socialBtn}
-            to="/"
-            title="博客"
-            aria-label="博客">
-            <BlogIcon />
-          </Link>
-        </div>
-      </section>
-
-      {/* 关于我（标题与列表中的 emoji 为纯装饰，对读屏隐藏） */}
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>
-          <span aria-hidden="true">👋</span> 关于我
-        </h2>
-        <p className={styles.paragraph}>
-          一个软件技术专业的在读学生，也是个爱折腾的技术博主。喜欢用代码解决问题，也喜欢把踩过的坑写出来分享给别人。
-        </p>
-
-        <h2 className={styles.sectionTitle}>
-          <span aria-hidden="true">🛠️</span> 技术栈
-        </h2>
-        {skills.map((group) => (
-          <div className={styles.skillGroup} key={group.label}>
-            <p className={styles.skillLabel}>{group.label}</p>
-            <div className={styles.skillTags}>
-              {group.tags.map((tag) => (
-                <span className={styles.skillTag} key={tag}>
-                  {tag}
-                </span>
-              ))}
+        {/* Hero / 个人简介（简介全文只在此处出现一次） */}
+        <section className={styles.hero} aria-labelledby="hero-title">
+          <div className={styles.avatarRing}>
+            <div className={styles.avatar} aria-hidden="true">
+              GZ
             </div>
           </div>
-        ))}
-
-        <h2 className={styles.sectionTitle}>
-          <span aria-hidden="true">🚀</span> 正在做
-        </h2>
-        <ul className={styles.doingList}>
-          {doing.map((item) => (
-            <li key={item.text}>
-              <span aria-hidden="true">{item.icon}</span> {item.text}
-            </li>
-          ))}
-        </ul>
-
-        <h2 className={styles.sectionTitle}>
-          <span aria-hidden="true">🎓</span> 教育背景
-        </h2>
-        <div className={styles.educationGrid}>
-          {education.map((edu) => (
+          <h1 className={styles.name} id="hero-title">
+            GuyZeus
+          </h1>
+          <div className={styles.location}>
+            <PinIcon className={styles.locationIcon} />
+            保定
+          </div>
+          <p className={styles.bio}>
+            一个软件技术专业的在读学生，也是个爱折腾的技术博主。喜欢用代码解决问题，也喜欢把踩过的坑写出来分享给别人。
+          </p>
+          <div className={styles.socials}>
             <a
-              className={styles.eduCard}
-              href={edu.url}
+              className={styles.socialBtn}
+              href="https://github.com/GuyZeus"
               target="_blank"
               rel="noopener noreferrer"
-              key={edu.school}>
-              <div className={styles.eduSchool}>{edu.school}</div>
-              <div className={styles.eduMajor}>{edu.major}</div>
-              <div className={styles.eduDate}>{edu.date}</div>
+              title="GitHub"
+              aria-label="GitHub">
+              <GitHubIcon />
             </a>
-          ))}
-        </div>
-
-        <h2 className={styles.sectionTitle}>
-          <span aria-hidden="true">📮</span> 联系我
-        </h2>
-        <div className={styles.contactGrid}>
-          {contact.map((c) =>
-            c.to ? (
-              <Link className={styles.contactCard} to={c.to} key={c.label}>
-                <span aria-hidden="true">{c.icon}</span> {c.label}
-                <span style={{fontWeight: 400}}>{siteDisplay}</span>
-              </Link>
-            ) : (
-              <a className={styles.contactCard} href={c.href} key={c.label}>
-                <span aria-hidden="true">{c.icon}</span> {c.label}
-                <span style={{fontWeight: 400}}>{c.value}</span>
-              </a>
-            ),
-          )}
-        </div>
-      </section>
-
-      {/* 精选文章：由 src/plugins/featuredPosts.js 从 blog/ front matter 读取 */}
-      <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>
-          <span aria-hidden="true">📝</span> 精选文章
-        </h2>
-        <div className={styles.postGrid}>
-          {posts.map((post) => (
-            <Link className={styles.postCard} to={post.to} key={post.to}>
-              <div className={styles.postDate}>{post.date}</div>
-              <div className={styles.postTitle}>{post.title}</div>
-              <p className={styles.postExcerpt}>{post.excerpt}</p>
-              <div className={styles.postTags}>
-                {post.tags.map((tag) => (
-                  <span className={styles.postTag} key={tag}>
-                    {tag}
-                  </span>
-                ))}
-              </div>
+            <Link
+              className={styles.socialBtn}
+              to="/"
+              title="博客"
+              aria-label="博客">
+              <BlogIcon />
             </Link>
-          ))}
-        </div>
-      </section>
+          </div>
+        </section>
+
+        {/* 技术栈：桌面端两列卡片，窄屏单列 */}
+        <section
+          className={styles.section}
+          aria-labelledby="skills-title">
+          <h2 className={styles.sectionTitle} id="skills-title">
+            <CodeIcon className={styles.sectionIcon} />
+            <span>技术栈</span>
+          </h2>
+          <div className={styles.skillGrid}>
+            {skills.map((group) => (
+              <div className={styles.skillGroup} key={group.label}>
+                <h3 className={styles.skillLabel}>{group.label}</h3>
+                <div className={styles.skillTags}>
+                  {group.tags.map((tag) => (
+                    <span className={styles.skillTag} key={tag}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 正在做 */}
+        <section
+          className={styles.section}
+          aria-labelledby="doing-title">
+          <h2 className={styles.sectionTitle} id="doing-title">
+            <CompassIcon className={styles.sectionIcon} />
+            <span>正在做</span>
+          </h2>
+          <ul className={styles.doingList}>
+            {doing.map((item) => {
+              const Icon = doingIcons[item.icon];
+              return (
+                <li key={item.text}>
+                  <span className={styles.iconBadge} aria-hidden="true">
+                    <Icon />
+                  </span>
+                  <span className={styles.doingText}>{item.text}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        {/* 教育背景 */}
+        <section
+          className={styles.section}
+          aria-labelledby="education-title">
+          <h2 className={styles.sectionTitle} id="education-title">
+            <GraduationCapIcon className={styles.sectionIcon} />
+            <span>教育背景</span>
+          </h2>
+          <div className={styles.educationGrid}>
+            {education.map((edu) => (
+              <a
+                className={styles.eduCard}
+                href={edu.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                key={edu.school}>
+                <div className={styles.eduBody}>
+                  <div className={styles.eduSchool}>{edu.school}</div>
+                  <div className={styles.eduMajor}>{edu.major}</div>
+                  <div className={styles.eduDate}>{edu.date}</div>
+                </div>
+                <ArrowUpRightIcon className={styles.externalIcon} />
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* 联系我 */}
+        <section
+          className={styles.section}
+          aria-labelledby="contact-title">
+          <h2 className={styles.sectionTitle} id="contact-title">
+            <MailIcon className={styles.sectionIcon} />
+            <span>联系我</span>
+          </h2>
+          <div className={styles.contactGrid}>
+            {contact.map((c) => {
+              const Icon = contactIcons[c.icon];
+              const value = c.to ? siteDisplay : c.value;
+              return c.to ? (
+                <Link className={styles.contactCard} to={c.to} key={c.label}>
+                  <span className={styles.iconBadge} aria-hidden="true">
+                    <Icon />
+                  </span>
+                  <span className={styles.contactBody}>
+                    <span className={styles.contactLabel}>{c.label}</span>
+                    <span className={styles.contactValue}>{value}</span>
+                  </span>
+                </Link>
+              ) : (
+                <a className={styles.contactCard} href={c.href} key={c.label}>
+                  <span className={styles.iconBadge} aria-hidden="true">
+                    <Icon />
+                  </span>
+                  <span className={styles.contactBody}>
+                    <span className={styles.contactLabel}>{c.label}</span>
+                    <span className={styles.contactValue}>{value}</span>
+                  </span>
+                  <ArrowUpRightIcon className={styles.externalIcon} />
+                </a>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 精选文章：由 src/plugins/featuredPosts.js 从 blog/ front matter 读取 */}
+        <section
+          className={`${styles.section} ${styles.featuredSection}`}
+          aria-labelledby="featured-title">
+          <h2 className={styles.sectionTitle} id="featured-title">
+            <FileTextIcon className={styles.sectionIcon} />
+            <span>精选文章</span>
+          </h2>
+          <div className={styles.postGrid}>
+            {posts.map((post) => (
+              <Link className={styles.postCard} to={post.to} key={post.to}>
+                <div className={styles.postDate}>{post.date}</div>
+                <div className={styles.postTitle}>{post.title}</div>
+                <p className={styles.postExcerpt}>{post.excerpt}</p>
+                <div className={styles.postTags}>
+                  {post.tags.map((tag) => (
+                    <span className={styles.postTag} key={tag}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
       </main>
     </Layout>
   );

@@ -1,0 +1,135 @@
+/* 博客归档页 /blog/archive */
+
+.page {
+  /* Layout 的 main-wrapper 是列向 flex 容器；带左右 auto margin 的 flex 子项
+     会被收缩为 fit-content，需要显式 width: 100% 才能撑到 max-width。 */
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2.75rem 1rem 3.5rem;
+}
+
+.header {
+  position: relative;
+  margin-bottom: 2rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--gz-divider);
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 44px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gz-accent-gradient);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.75rem, 2.8vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--ifm-color-content);
+}
+
+.subtitle {
+  margin: 0.55rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--ifm-color-content-secondary);
+}
+
+.yearSection + .yearSection {
+  margin-top: 2.25rem;
+}
+
+.yearTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ifm-color-content);
+  letter-spacing: 0.01em;
+}
+
+.yearTitle::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gz-accent-gradient);
+  flex-shrink: 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.itemLink {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.85rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--ifm-color-content);
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    transform 0.2s ease, color 0.2s ease;
+}
+
+.itemLink:hover {
+  background: var(--gz-pill-bg);
+  border-color: var(--gz-pill-border);
+  color: var(--gz-accent-text);
+  transform: translateX(3px);
+  text-decoration: none;
+}
+
+.itemDate {
+  flex-shrink: 0;
+  min-width: 4.2rem;
+  font-size: 0.82rem;
+  color: var(--ifm-color-content-secondary);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.2s ease;
+}
+
+.itemLink:hover .itemDate {
+  color: var(--gz-accent-text);
+}
+
+.itemTitle {
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+@media (max-width: 576px) {
+  .page {
+    padding: 2rem 0.75rem 3rem;
+  }
+
+  .itemLink {
+    padding: 0.6rem 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .itemLink:hover {
+    transform: none;
+  }
+}

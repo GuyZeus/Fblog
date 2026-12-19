@@ -1,0 +1,83 @@
+/* 单个标签下的文章列表页 /blog/tags/<tag> */
+
+.header {
+  position: relative;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--gz-divider);
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 44px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gz-accent-gradient);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.3vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  color: var(--ifm-color-content);
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin: 0.55rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--ifm-color-content-secondary);
+}
+
+.allTagsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 40px;
+  margin-top: 0.85rem;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--gz-border);
+  background: var(--gz-card-bg);
+  color: var(--gz-accent-text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.allTagsLink:hover {
+  border-color: var(--gz-pill-border);
+  background: var(--gz-pill-bg);
+  color: var(--gz-accent-text);
+  transform: translateX(-2px);
+  text-decoration: none;
+}
+
+.allTagsIcon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .allTagsLink:hover {
+    transform: none;
+  }
+}
