@@ -7,7 +7,10 @@ const darkCodeTheme = themes.dracula;
 // - FBLOG_SITE_URL：站点源地址，默认 https://blog.guyzeus.top（trim 并去掉末尾多余 /）。
 // - FBLOG_SITE_BASE_URL：访问路径前缀，默认 /（归一化为以 / 开头、以 / 结尾并折叠连续斜杠，
 //   /Fblog、Fblog/、/Fblog/ 均归一为 /Fblog/）。
-// GitHub Actions 只在 Build 步骤为 GitHub Pages 子路径站点注入这两个变量，
+// - FBLOG_GOATCOUNTER_SRC：GoatCounter 访问统计脚本地址，默认留空 = 不注入脚本、零外部请求；
+//   配置后全站注入统计（仅统计整页加载，站内 SPA 跳转不重复上报）。
+//   GitHub Actions 仅在 Build 步骤通过仓库 Variable 注入；EdgeOne 主站在 EdgeOne 环境变量中配置同名变量。
+// GitHub Actions 只在 Build 步骤为 GitHub Pages 子路径站点注入 FBLOG_SITE_URL / FBLOG_SITE_BASE_URL，
 // EdgeOne 与本地开发不设置时与现状完全一致。
 const DEFAULT_SITE_URL = 'https://blog.guyzeus.top';
 const DEFAULT_SITE_BASE_URL = '/';
@@ -30,8 +33,33 @@ function resolveBaseUrl(value) {
   return withTrailingSlash.replace(/\/{2,}/g, '/');
 }
 
+// GoatCounter 统计脚本地址归一化与校验：
+// - 非字符串或空值 → 返回 ''（不注入统计脚本）；
+// - 仅接受 https 且 pathname 以 /count 结尾（允许 /count/），归一化为 `${origin}${pathname}`（丢弃 query/hash 与末尾多余斜杠）；
+// - 任何非法值只打印警告并返回 ''，绝不抛错中断构建。
+function resolveGoatCounterSrc(value) {
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+  if (!trimmed) {
+    return '';
+  }
+  try {
+    const url = new URL(trimmed);
+    const pathname = url.pathname.replace(/\/+$/, '');
+    if (url.protocol === 'https:' && pathname.endsWith('/count')) {
+      return `${url.origin}${pathname}`;
+    }
+  } catch {
+    // 非法 URL：不抛错，交由下方统一打印警告并忽略
+  }
+  console.warn(
+    `[fblog] 忽略无效的 FBLOG_GOATCOUNTER_SRC=${trimmed}（需为 https:// 且以 /count 结尾）`,
+  );
+  return '';
+}
+
 const siteUrl = resolveSiteUrl(process.env.FBLOG_SITE_URL);
 const baseUrl = resolveBaseUrl(process.env.FBLOG_SITE_BASE_URL);
+const goatCounterSrc = resolveGoatCounterSrc(process.env.FBLOG_GOATCOUNTER_SRC);
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -79,6 +107,18 @@ const config = {
       },
     },
   ],
+
+  // 访问统计（GoatCounter，可选）：未配置 FBLOG_GOATCOUNTER_SRC 时不注入任何脚本、零外部请求；
+  // 配置合法地址后全站注入 count.js，仅统计整页加载（首次落地/刷新），站内 SPA 跳转不重复上报。
+  scripts: goatCounterSrc
+    ? [
+        {
+          src: 'https://gc.zgo.at/count.js',
+          async: true,
+          'data-goatcounter': goatCounterSrc,
+        },
+      ]
+    : [],
 
   presets: [
     [

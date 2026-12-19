@@ -24,6 +24,8 @@ export default tseslint.config(
         module: 'writable',
         require: 'readonly',
         process: 'readonly',
+        URL: 'readonly',
+        console: 'readonly',
       },
     },
     rules: {'@typescript-eslint/no-require-imports': 'off'},

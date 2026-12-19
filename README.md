@@ -71,6 +71,24 @@ title / slug / date / tags 生成到 `static/img/og/<slug>.jpg`，只重做某�
 **相关文章**：文章页底部的「相关文章」由 `src/plugins/relatedPosts.js` 在构建期按共享标签数自动计算
 （共享标签多的优先，同分取日期更新者，最多展示 2 篇），无需手工维护。
 
+**正文图片**：文章插图统一放在 `static/img/posts/<slug>/`，与分享图目录 `static/img/og/` 分开，互不混用。
+正文里用 Markdown 图片语法 + 根路径引用，例如：
+
+```markdown
+![A-Nav 首页截图](/img/posts/a-nav/home.png)
+```
+
+构建时 Docusaurus 会自动为这类站内图片加上 baseUrl 前缀与内容哈希，并注入 `width` / `height`
+以及 `loading="lazy" decoding="async"`，在根路径主站与 `/Fblog/` 子路径站点上都能正常显示。
+
+- **禁止写原生 `<img src="/img/...">`**：原生标签不会自动加 baseUrl，GitHub Pages 子路径站点会 404；图片也不要使用 `pathname://`。
+- 引用的文件必须真实存在，否则断图门禁（Docusaurus 默认 `onBrokenMarkdownImages: 'throw'`）会直接令构建失败。
+- 文件名区分大小写，必须与磁盘上的文件名完全一致（Linux CI 文件系统大小写敏感）。
+- 优先使用 WebP（PNG / JPEG 也可）；不要与 1200×630 的分享图混用。
+- `alt` 写描述性中文，说明图片内容。
+- 想缩小展示尺寸请先缩放 / 裁剪源图，不要手写 `width` / `height`。
+- 外部 https 图片不经过校验，也不受站点托管，不推荐使用。
+
 ## 部署
 
 同一套源码有两个部署目标，`docusaurus.config.js` 的 `url` / `baseUrl` 由环境变量驱动：
@@ -79,6 +97,7 @@ title / slug / date / tags 生成到 `static/img/og/<slug>.jpg`，只重做某�
 | --- | --- | --- |
 | `FBLOG_SITE_URL` | `https://blog.guyzeus.top` | 站点源地址，自动 trim 并去掉末尾多余 `/` |
 | `FBLOG_SITE_BASE_URL` | `/` | 访问路径前缀，归一化为以 `/` 开头、以 `/` 结尾并折叠连续 `/`（`/Fblog`、`Fblog/`、`/Fblog/` → `/Fblog/`） |
+| `FBLOG_GOATCOUNTER_SRC` | 空（关闭） | 可选，GoatCounter 访问统计脚本地址（`https://<code>.goatcounter.com/count`）；留空则不注入任何脚本、零外部请求 |
 
 - **EdgeOne 主站**：不设置上述变量直接构建，默认即为主站根路径行为（`https://blog.guyzeus.top/`），EdgeOne 侧无需任何配置。
 - **GitHub Pages 子路径站点**：`.github/workflows/deploy.yml` 只在 Build 步骤注入
@@ -103,6 +122,26 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 
 完整流程（仓库设置、域名解析、常见问题）见博客文章：
 [Fblog 部署指南（GitHub Pages + Docusaurus）](https://blog.guyzeus.top/blog/Github-doc)
+
+### 访问统计（GoatCounter，可选，默认关闭）
+
+- **默认关闭**：不设置 `FBLOG_GOATCOUNTER_SRC` 时不注入任何统计脚本，站点零外部请求。
+- **启用方式**：在 [GoatCounter](https://www.goatcounter.com/) 注册站点获得 code 后：
+  - **GitHub Pages 子路径站点**：在仓库 **Settings → Secrets and variables → Actions → Variables** 新增
+    `FBLOG_GOATCOUNTER_SRC`，值为 `https://<code>.goatcounter.com/count`（`.github/workflows/deploy.yml` 在 Build 步骤注入，
+    仓库 Variable 未设置时为空，即关闭统计）；
+  - **EdgeOne 主站**：在 EdgeOne 的环境变量中配置同名变量 `FBLOG_GOATCOUNTER_SRC`。
+- **校验规则**：变量值必须为 `https://` 且路径以 `/count` 结尾；末尾斜杠、query / hash 会被自动规范化
+  （如 `https://<code>.goatcounter.com/count/`、`https://<code>.goatcounter.com/count?x=1` 均归一为
+  `https://<code>.goatcounter.com/count`）。无效值（如 `http://`、路径不以 `/count` 结尾）只会在构建日志打印警告
+  并关闭统计，不会让构建失败。
+- **两站共用一个 code**：GitHub Pages 站的页面路径带 `/Fblog/` 前缀（如 `/Fblog/blog/<slug>`），与主站的
+  `/blog/<slug>` 在 GoatCounter 报表中可区分；也可以两个平台各填不同的 code，无需改代码。
+- **已知限制**：
+  - 只统计整页加载（首次落地 / 刷新），站内 SPA 跳转不重复上报；
+  - `localhost` 与私有 IP 会被 count.js 忽略；
+  - 访客可访问 `#toggle-goatcounter` 自行退出统计；
+  - 部分广告拦截器会拦截统计脚本。
 
 ---
 

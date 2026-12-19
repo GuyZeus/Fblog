@@ -36,7 +36,10 @@ const knowsAbout = Array.from(
 );
 
 const doing = [
-  {icon: '✍️', text: '运营个人博客 blog.guyzeus.top，基于 GitHub Pages 部署'},
+  {
+    icon: '✍️',
+    text: '运营个人博客 blog.guyzeus.top，基于 Docusaurus 构建，EdgeOne 与 GitHub Pages 双站点部署',
+  },
   {
     icon: '🗂️',
     text: '运营 A-Nav 导航站 nav.guyzeus.top，纯 HTML 手写，无任何前端框架，依托 GitHub Pages 免费托管',
@@ -59,8 +62,18 @@ const education = [
   },
 ];
 
-const contact = [
-  {icon: '🌐', label: '博客：', value: 'blog.guyzeus.top', href: 'https://blog.guyzeus.top'},
+type ContactItem = {
+  icon: string;
+  label: string;
+  value?: string;
+  to?: string;
+  href?: string;
+};
+
+// 博客条目走站内链接（Link 会自动带 baseUrl），展示值在 Home() 中按当前站点动态生成；
+// GitHub 条目保持外链。
+const contact: ContactItem[] = [
+  {icon: '🌐', label: '博客：', to: '/'},
   {icon: '💻', label: 'GitHub：', value: '@GuyZeus', href: 'https://github.com/GuyZeus'},
 ];
 
@@ -130,6 +143,8 @@ export default function Home(): JSX.Element {
   }) as {posts: FeaturedPost[]};
   const {siteConfig} = useDocusaurusContext();
   const siteBase = `${siteConfig.url}${siteConfig.baseUrl}`.replace(/\/+$/, '');
+  // 联系卡片里的博客展示值：主站显示 blog.guyzeus.top，GitHub Pages 显示 guyzeus.github.io/Fblog
+  const siteDisplay = siteBase.replace(/^https?:\/\//, '');
   const jsonLd = buildJsonLd(siteBase);
 
   return (
@@ -162,15 +177,13 @@ export default function Home(): JSX.Element {
             aria-label="GitHub">
             <GitHubIcon />
           </a>
-          <a
+          <Link
             className={styles.socialBtn}
-            href="https://blog.guyzeus.top"
-            target="_blank"
-            rel="noopener noreferrer"
+            to="/"
             title="博客"
             aria-label="博客">
             <BlogIcon />
-          </a>
+          </Link>
         </div>
       </section>
 
@@ -232,12 +245,19 @@ export default function Home(): JSX.Element {
           <span aria-hidden="true">📮</span> 联系我
         </h2>
         <div className={styles.contactGrid}>
-          {contact.map((c) => (
-            <a className={styles.contactCard} href={c.href} key={c.value}>
-              <span aria-hidden="true">{c.icon}</span> {c.label}
-              <span style={{fontWeight: 400}}>{c.value}</span>
-            </a>
-          ))}
+          {contact.map((c) =>
+            c.to ? (
+              <Link className={styles.contactCard} to={c.to} key={c.label}>
+                <span aria-hidden="true">{c.icon}</span> {c.label}
+                <span style={{fontWeight: 400}}>{siteDisplay}</span>
+              </Link>
+            ) : (
+              <a className={styles.contactCard} href={c.href} key={c.label}>
+                <span aria-hidden="true">{c.icon}</span> {c.label}
+                <span style={{fontWeight: 400}}>{c.value}</span>
+              </a>
+            ),
+          )}
         </div>
       </section>
 

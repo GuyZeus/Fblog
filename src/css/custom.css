@@ -138,11 +138,12 @@ html {
   background-size: 100% 2px;
 }
 
-/* 评论区容器（Giscus）与正文分隔 */
+/* 评论区容器（Giscus）与正文分隔；预留高度与 giscus 挂载占位一致，减少进入视口插入时的布局跳动 */
 .gz-comments {
   margin-top: 2.5rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--ifm-toc-border-color);
+  min-height: 150px;
 }
 
 /* ===== 移动端：文档目录(TOC)与窄屏间距优化 ===== */

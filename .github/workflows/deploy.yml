@@ -46,6 +46,8 @@ jobs:
         env:
           FBLOG_SITE_URL: https://guyzeus.github.io
           FBLOG_SITE_BASE_URL: /Fblog/
+          # 仓库 Variable 未设置时为空 = 关闭访问统计（不注入脚本）
+          FBLOG_GOATCOUNTER_SRC: ${{ vars.FBLOG_GOATCOUNTER_SRC }}
         run: npm run build
 
       - name: Verify GitHub Pages base path
