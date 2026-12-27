@@ -114,6 +114,19 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 
 ## 执行记录
 
+### 2026-12-27 · P1-A 前两项（分支 `chore/upgrade-p1`，基于 `chore/upgrade-p0`，未推送）
+
+| flag | 结果 | 验证 |
+|---|---|---|
+| `removeLegacyPostBuildHeadAttribute` | 已开启（`061e75e`） | lint / typecheck / 根路径 + 子路径构建通过；`robots.js` 未用 `head` 参数，产物 `robots.txt` 正常 |
+| `mdx1CompatDisabledByDefault` | 已开启（`9855477`） | 同上；另抽查 `build/blog/a-nav/index.html`，正文小节与截断标记渲染正常 |
+
+说明：
+
+- 开启前已核对 `blog/` 与 `docs/`：无 HTML 注释、`:::` 告示、`{#自定义id}`、原生 HTML 标签，截断已使用 `{/* truncate */}`。
+- 每项均单独提交；两种 baseUrl 构建均通过 CI 防呆等效校验；产物体积保持 82 文件 / 1.77 MB。
+- 待办：`siteStorageNamespacing`（决策点，会重置访客主题存储）、`useCssCascadeLayers`（需先补截图基线）、`fasterByDefault`（需安装 `@docusaurus/faster`）。
+
 ### 2026-12-27 · 阶段 0 + P0（分支 `chore/upgrade-p0`，未推送）
 
 基线（改动前，`main`）：
