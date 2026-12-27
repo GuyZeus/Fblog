@@ -81,6 +81,9 @@ const config = {
   future: {
     v4: {
       removeLegacyPostBuildHeadAttribute: true,
+      // 关闭 MDX v1 兼容选项（v4 默认行为）。已核对 blog/ 与 docs/ 未使用
+      // HTML 注释、::: 告示、{#自定义id} 等 MDX1 语法，正文截断已用 {/* truncate */}。
+      mdx1CompatDisabledByDefault: true,
     },
   },
 
