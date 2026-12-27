@@ -47,6 +47,7 @@
    - 验收：切换主题后刷新仍保持。
 4. `useCssCascadeLayers: true`（**最需要回归**）
    - 验收：明 / 暗两套截图与基线逐页比对，重点看导航栏、代码块、表格、标签胶囊、页脚。
+   - **2026-12-27 实测：开启后 `custom.css` 的主题覆盖全部失效，已回退，暂不开启**（详见执行记录）。
 5. `fasterByDefault: true`
    - 前置：`npm i @docusaurus/faster`。
    - 验收：构建耗时与产物体积对比基线；两种 baseUrl 下资源路径均正确。
@@ -113,6 +114,23 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-27 · P1-A 第 3、4 项（分支 `chore/upgrade-p1`，未推送）
+
+| flag | 结果 | 说明 |
+|---|---|---|
+| `siteStorageNamespacing` | 已开启（`f187b51`） | 产物内已确认 `storage:{type:"localStorage",namespace:!0}` 与命名空间后缀；两种 baseUrl 构建通过。副作用：手动选过主题的访客下次访问回到系统默认（一次性） |
+| `useCssCascadeLayers` | **未开启（实测回归，已回退）** | 见下方「flag 4 回归详情」 |
+
+**验证方法（flag 4）**：本地 `npm run serve` + 浏览器自动化，对 7 个页面（首页、博客列表、文章页、归档页、标签文章页、搜索页、404）各采集明 / 暗两套「计算样式快照 + 视口截图」，开启前后逐项对比。脚本与快照放在 agent 工作区，未入库。
+
+**flag 4 回归详情**：
+
+- 开启后产物 CSS 由 123.5 KB 增至 140.9 KB；产物中**没有出现 `@layer`**（运行时 `document.styleSheets` 中层规则数为 0），但 Infima / 主题选择器被加上 `:not(#\#)` 特异性提升。
+- 结果是 `src/css/custom.css` 的覆盖全部失效：导航栏背景与阴影、导航链接颜色、页脚深色背景、页脚标题字号 / 字重等全部退回 Infima 默认值。
+- 量化：14 组快照共 **1876 处计算样式差异**；截图像素变化从 6.2%（首页浅色）到 96.8%（文章页深色）。
+- 结论：3.10.2 下该 flag 与当前「用低特异性选择器覆盖主题样式」的写法不兼容。**开启前必须先改造覆盖方式**（把覆盖迁到 CSS Modules、或提高选择器权重、或等 v4 正式版按层语义处理），因此该项并入 P2「令牌现代化」的前置工作，不在 P1-A 内强行开启。
+- 已确认工作区回退干净：`docusaurus.config.js` 仅保留前三项 flag，根路径构建产物恢复为 `styles.68d1568a.css`（123.5 KB）。
 
 ### 2026-12-27 · P1-A 前两项（分支 `chore/upgrade-p1`，基于 `chore/upgrade-p0`，未推送）
 
