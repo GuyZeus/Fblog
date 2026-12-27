@@ -52,13 +52,15 @@ jobs:
         run: npm run build
 
       - name: Verify GitHub Pages base path
-        # 防呆：确认构建产物确实按 /Fblog/ 子路径生成，避免环境变量未生效时发布坏站点
+        # 防呆：确认构建产物确实按 /Fblog/ 子路径生成，避免环境变量未生效时发布坏站点。
+        # 不依赖属性引号：启用 Docusaurus Faster 后 HTML 压缩会去掉引号（href=/Fblog/assets/...），
+        # 旧的 '"/Fblog/assets/' 断言会误判失败；这里用 = 后最多一个字符（引号或无）来匹配。
         run: |
-          if grep -q '"/assets/' build/index.html; then
-            echo '错误：build/index.html 仍包含根路径资源 "/assets/，FBLOG_SITE_BASE_URL 未生效' >&2
+          if grep -qE '(href|src)=.{0,1}/assets/' build/index.html; then
+            echo '错误：build/index.html 仍包含根路径资源 /assets/，FBLOG_SITE_BASE_URL 未生效' >&2
             exit 1
           fi
-          grep -q '"/Fblog/assets/' build/index.html
+          grep -qE '(href|src)=.{0,1}/Fblog/assets/' build/index.html
 
       - name: Upload Build Artifact
         uses: actions/upload-pages-artifact@v3
