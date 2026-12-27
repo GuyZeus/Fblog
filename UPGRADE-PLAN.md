@@ -51,6 +51,7 @@
 5. `fasterByDefault: true`
    - 前置：`npm i @docusaurus/faster`。
    - 验收：构建耗时与产物体积对比基线；两种 baseUrl 下资源路径均正确。
+   - **注意**：启用后 HTML 压缩会去掉属性引号，CI 的 basePath 防呆校验需同步改为不依赖引号（已完成，见执行记录）。
 
 每条之后执行：
 
@@ -114,6 +115,23 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-27 · P1-A 第 5 项 `fasterByDefault`（分支 `chore/upgrade-p1`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 依赖 | 新增 `@docusaurus/faster@3.10.2`（`--save-exact`，与套件同版本） |
+| 构建耗时 | 冷启动 13.0s、热缓存 6.6s（改动前基线 29.2s / 15.4s） |
+| 产物 | 80 文件 / 1.71 MB（基线 82 / 1.77 MB）；`main.js` 493.8 → 473.0 KB；CSS 123.5 → 132.1 KB（Lightning CSS 输出） |
+| 子路径构建 | 通过；`robots.txt` 正确 |
+| CI 防呆校验 | **必须同步修改**：SWC 的 HTML 压缩去掉属性引号（`href=/Fblog/assets/...`），旧断言 `"/Fblog/assets/` 会误判失败；同时旧的「根路径资源」检测在无引号时会漏检。已改为 `(href|src)=.{0,1}/assets/` 与 `(href|src)=.{0,1}/Fblog/assets/` |
+| 视觉回归 | 7 页 × 明暗 14 组快照：像素变化 0%（仅 search-dark 0.007%，36 像素）；计算样式 10 处差异全部为渐变序列化补上 `0% / 100%` 停点，渲染一致 |
+| 开发服务器 | Rspack 1.7.12 编译成功，各路由正常（history fallback 仍要求 `Accept: text/html`，与改动前一致） |
+
+遗留：
+
+- 构建警告提示可删除 `babel.config.js`（SWC loader 已不使用 Babel），本次未删，需要时单独处理。
+- `rspackPersistentCache` 依赖 `node_modules/.cache`；CI 每次 `npm ci` 都是冷缓存，如需进一步提速可在 Actions 中缓存该目录。
 
 ### 2026-12-27 · P1-A 第 3、4 项（分支 `chore/upgrade-p1`，未推送）
 
