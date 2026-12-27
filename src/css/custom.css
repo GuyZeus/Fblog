@@ -26,17 +26,22 @@
   /* 次要紫，用于渐变强调 */
   --gz-purple: #7950f2;
   --gz-accent-gradient: linear-gradient(135deg, #4263eb 0%, #7950f2 100%);
+  /* 明暗成对颜色改用 light-dark(浅, 深)：随 color-scheme（即 data-theme）自动取值 */
   --gz-gradient-soft: linear-gradient(
     135deg,
-    rgba(66, 99, 235, 0.07) 0%,
-    rgba(121, 80, 242, 0.07) 100%
+    light-dark(rgba(66, 99, 235, 0.07), rgba(116, 192, 252, 0.08)) 0%,
+    light-dark(rgba(121, 80, 242, 0.07), rgba(121, 80, 242, 0.14)) 100%
   );
 
   /* 强调文字色：用于浅色底上的品牌色小字，保证对比度 ≥ 4.5:1 */
-  --gz-accent-text: #2f4dc9;
+  --gz-accent-text: light-dark(#2f4dc9, #a5d8ff);
 
   /* 大号渐变标题（首页 h1、404 数字等）：深色主题换用更亮的两端，确保清晰可读 */
-  --gz-title-gradient: linear-gradient(135deg, #4263eb 0%, #7950f2 100%);
+  --gz-title-gradient: linear-gradient(
+    135deg,
+    light-dark(#4263eb, #74c0fc) 0%,
+    light-dark(#7950f2, #b197fc) 100%
+  );
 
   /* 卡片 / 边框 / 分隔线 / 阴影 */
   --gz-card-bg: #ffffff;
@@ -117,16 +122,9 @@
   --ifm-color-primary-lighter: #a5d8ff;
   --ifm-color-primary-lightest: #cfe8ff;
 
-  --gz-purple: #7950f2;
-  --gz-accent-gradient: linear-gradient(135deg, #4263eb 0%, #7950f2 100%);
-  --gz-gradient-soft: linear-gradient(
-    135deg,
-    rgba(116, 192, 252, 0.08) 0%,
-    rgba(121, 80, 242, 0.14) 100%
-  );
-
-  --gz-accent-text: #a5d8ff;
-  --gz-title-gradient: linear-gradient(135deg, #74c0fc 0%, #b197fc 100%);
+  /* 品牌强调色（--gz-purple / --gz-accent-gradient / --gz-gradient-soft /
+     --gz-accent-text / --gz-title-gradient）已改为 :root 中的 light-dark(浅, 深)，
+     随 color-scheme（data-theme）自动取值，这里不再重复声明。 */
 
   --gz-card-bg: #1a1a25;
   --gz-border: #2b2b3c;
