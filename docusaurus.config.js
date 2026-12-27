@@ -84,6 +84,9 @@ const config = {
       // 关闭 MDX v1 兼容选项（v4 默认行为）。已核对 blog/ 与 docs/ 未使用
       // HTML 注释、::: 告示、{#自定义id} 等 MDX1 语法，正文截断已用 {/* truncate */}。
       mdx1CompatDisabledByDefault: true,
+      // 浏览器存储键自动加站点命名空间（theme → theme-<hash>），避免同域多站点键冲突。
+      // 副作用：手动选过明暗主题的访客，下次访问会回到系统默认（一次性）。
+      siteStorageNamespacing: true,
     },
   },
 
