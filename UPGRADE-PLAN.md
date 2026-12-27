@@ -68,6 +68,8 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 4. `npm run typecheck`，修 `@types` 相关报错（`@docusaurus/module-type-aliases` 随套件同版本升级）。
 5. 验收：dev 控制台无 hydration / key 警告；记录首屏 JS 体积与基线对比。
 
+> **2026-12-27 已完成**：React / React DOM 19.3.1，`81a7c52`；详见执行记录。
+
 ### P1-C 降低 swizzle 耦合
 
 1. 抽出共享列表组件：`src/theme/BlogListPage/index.tsx` 与 `src/theme/BlogTagsPostsPage/index.tsx` 中重复的 `<ul>` + `PostCard` 映射逻辑合并（`src/components/PostCard/` 或新建 `PostList`）。
@@ -115,6 +117,24 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-27 · P1-B React 18 → 19（分支 `chore/upgrade-p1`，`81a7c52`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 版本 | `react` / `react-dom` 18.3.1 → **19.3.1**；`node_modules` 中仅一份 React 副本（无重复） |
+| peer 兼容 | `@docusaurus/core` 3.10.2 声明 `^18 || ^19`；`@giscus/react` 3.1.0 声明 `... || ^19`；`@easyops-cn/docusaurus-search-local` 0.55.3 声明 `... || ^19`，均满足 |
+| `@types` | `@types/react` 19.2.18 已在依赖树中（间接依赖），无需改动；`tsc --noEmit` 通过 |
+| 构建 | 冷缓存 10.6s（Rspack + Faster）；根路径 / `/Fblog/` 子路径均通过防呆校验（根路径资源 0、子路径资源 3）；`robots.txt` 正常 |
+| 首屏 JS | `main.js` 473.0 → **550.8 KB（+77.8 KB，+16.4%）**；JS 合计 913.4 KB / 48 个文件；全站产物 80 文件 / 1.79 MB（原 1.71 MB） |
+| 视觉回归 | 7 页 × 明暗 14 组快照：像素变化 0%（仅 search-dark 36 像素），计算样式与 Faster 状态完全一致（仍是 10 处渐变停点序列化差异） |
+| Giscus 评论 | 文章页滚动到评论区后 `giscus-widget` 挂载、Shadow DOM 内 iframe 指向 `giscus.app/widget?...theme=light`，正常 |
+| 主题切换 | 连续点击：system → light → dark → light，`data-theme` 与按钮 aria-label 同步更新 |
+| 本地搜索 | 输入「导航」出现下拉（11 条结果），回车跳转 `/blog/a-nav?_highlight=导航` 并高亮命中 |
+| 开发模式 | `docusaurus start`（Rspack）编译成功；首页 / 列表 / 文章 / 归档 / 搜索页控制台 **0 条 warn / error**，无 hydration 报错 |
+| 控制台（生产预览） | 仅 1 条 giscus 提示「Discussion not found…」（localhost 无对应 Discussion，正常） |
+
+遗留：`main.js` 涨 77.8 KB，符合 React 19 `react-dom` 运行时增大的预期；无额外拆分需要。
 
 ### 2026-12-27 · P1-A 第 5 项 `fasterByDefault`（分支 `chore/upgrade-p1`，未推送）
 
