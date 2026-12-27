@@ -1,0 +1,145 @@
+# Fblog 升级计划（可执行清单）
+
+> 制定日期：2026-12-27
+> 范围：`D:\practice\web\Fblog\Fblog`（Docusaurus 3.10.2 + React 18.3.1）
+> 原则：每个阶段独立分支、每个 flag / 依赖单独提交，任何一步都能 `git revert` 回滚。
+
+## 现状基线（已核实）
+
+- Docusaurus **3.10.2**（v3.x 最后一个版本，v4 尚未发布）；React / React DOM 18.3.1。
+- `npm run lint`、`npm run typecheck` 均通过；未启用任何 `future.v4` flag；未安装 `@docusaurus/faster`。
+- `package.json` 的 `engines.node` 为 `>=18.0`，但已安装的 `@docusaurus/core` 实际要求 `>=20.0`；CI 使用 Node 20.x，本机 22.23.2。
+- 过期依赖：`eslint` 10.16.0 → 10.17.0、`typescript-eslint` 8.75.0 → 8.77.0（小版本）；React 19.3.1、TypeScript 7.1.2 为大版本，暂不动。
+- 耦合面：10 个 swizzle 主题组件（含 3 个完全替换的列表 / 归档 / 标签页）、`react-router-dom@5.3.4` 的 `Redirect`、26 KB 全局 CSS 依赖 Infima 类名与 `.theme-layout-navbar-left` 等内部结构。
+
+## 阶段 0 · 执行前准备（一次性）
+
+1. 建分支：`chore/upgrade-p0`、`chore/upgrade-p1`……每阶段一个 PR。
+2. 记录基线：`npm run build` 耗时与 `build/` 体积。
+3. 截基线图：首页、博客列表、文章页、归档页、标签文章页、404、搜索页；明 / 暗各一套；根路径与 `/Fblog/` 子路径各构建一次。
+4. 确认回滚方式：flag 与依赖不要混在同一个提交里。
+
+## 阶段 P0 · 一致性与低风险修补
+
+| # | 任务 | 涉及文件 | 操作 | 验收 |
+|---|---|---|---|---|
+| 0.1 | 修正 Node 引擎声明 | `package.json` | `engines.node` 由 `>=18.0` 改为 `>=20.0` | `npm ls` 无 engines 警告 |
+| 0.2 | 锁定 Node 版本 | 新增 `.nvmrc`；`.github/workflows/deploy.yml` | 写 `22`（或保持 `20`），CI 的 `node-version` 与之对齐 | CI 构建通过 |
+| 0.3 | 升级小版本依赖 | `package.json`、`package-lock.json` | `npm update eslint typescript-eslint`（eslint 10.17.0、typescript-eslint 8.77.0） | `npm run lint` 仍 0 错误 |
+| 0.4 | 清理失真文档 | `src/css/custom.css`（约 312–318 行注释）、`.workbuddy/memory/2026-08-27.md`、`README.md` | 核对注释里的导航栏类名；README「最后更新」改为实际修改日 | 人工通读 |
+| 0.5 | 可选：依赖体检 | `.github/workflows/deploy.yml` | 增加 `npm audit --omit=dev`（仅告警，不阻断） | CI 绿 |
+
+**出口标准**：lint + typecheck + 两种 baseUrl 构建全绿，截图与基线无差异。
+
+## 阶段 P1 · 面向 Docusaurus v4 的准备
+
+### P1-A 逐个开启 future flag（每个 flag 一个提交）
+
+在 `docusaurus.config.js` 的 `const config = {` 内新增 `future.v4`，按顺序逐条开启：
+
+1. `removeLegacyPostBuildHeadAttribute: true`
+   - 验收：构建通过，产物 `<head>` 无异常。
+2. `mdx1CompatDisabledByDefault: true`
+   - 前置：人工检查 `blog/*.md` 是否使用 MDX1 兼容语法（裸 `{`、未转义 `<`、HTML 注释等）。
+   - 验收：现有 3 篇文章渲染一致。
+3. `siteStorageNamespacing: true`
+   - 决策点：会重置访客的明暗主题存储（读档后回到默认）；确认可接受再开。
+   - 验收：切换主题后刷新仍保持。
+4. `useCssCascadeLayers: true`（**最需要回归**）
+   - 验收：明 / 暗两套截图与基线逐页比对，重点看导航栏、代码块、表格、标签胶囊、页脚。
+5. `fasterByDefault: true`
+   - 前置：`npm i @docusaurus/faster`。
+   - 验收：构建耗时与产物体积对比基线；两种 baseUrl 下资源路径均正确。
+
+每条之后执行：
+
+```powershell
+npm run lint; npm run typecheck; npm run build
+$env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblog/'; npm run build
+```
+
+### P1-B React 18 → 19
+
+1. `npm i react@^19 react-dom@^19`（Docusaurus 3.7+ 兼容 19，v4 将移除 18）。
+2. 检查 `src/components/Comments/index.tsx`（`@giscus/react` 3.1）的挂载与主题切换。
+3. 检查搜索：`@easyops-cn/docusaurus-search-local` 0.55.3 的搜索框、结果页、`/search` 路由。
+4. `npm run typecheck`，修 `@types` 相关报错（`@docusaurus/module-type-aliases` 随套件同版本升级）。
+5. 验收：dev 控制台无 hydration / key 警告；记录首屏 JS 体积与基线对比。
+
+### P1-C 降低 swizzle 耦合
+
+1. 抽出共享列表组件：`src/theme/BlogListPage/index.tsx` 与 `src/theme/BlogTagsPostsPage/index.tsx` 中重复的 `<ul>` + `PostCard` 映射逻辑合并（`src/components/PostCard/` 或新建 `PostList`）。
+2. 评估 `BlogArchivePage`、`BlogListPage`、`BlogTagsPostsPage` 能否从「完全替换」改为 wrapper（参考 `src/theme/BlogSidebar/index.tsx`），减少对 `@docusaurus/theme-common/internal`（`useDateTimeFormat`、`useBlogTagsPostsPageTitle`）的依赖。
+3. `src/theme/BlogTagsListPage/index.tsx`：把 `react-router-dom@5` 的 `Redirect` 换成不依赖 v5 的方案（`@docusaurus/router` 的 `Navigate`，或构建期不生成该路由）；同步确认 sitemap 的 `${baseUrl}blog/tags/**` 排除规则仍成立。
+4. `src/theme/BlogPostItem/index.tsx`：确认 `useBlogPost()`、`@theme-original/BlogPostItem` 在 v4 下的替代路径，必要时提前加抽象层。
+5. 验收：以上页面截图与基线一致；`onBrokenLinks: 'throw'` 构建仍通过。
+
+**出口标准**：5 个 flag 全开 + React 19 下双站点构建通过、截图无回归、构建耗时 / 体积有记录。
+
+## 阶段 P2 · 现代 Web 能力与体验
+
+1. **暗色模式防白闪**：`docusaurus.config.js` 的 `headTags` 加 `<meta name="color-scheme" content="light dark">`；`src/css/custom.css` 的 `:root` 加 `color-scheme: light dark`。
+   - 验收：暗色系统下首屏无白闪。
+2. **令牌现代化**：把 `--gz-*` 颜色逐步改为 `light-dark(浅, 深)`，保留现有 `:root[data-theme="dark"]` 覆盖作为降级；一次改一类（品牌色 → 卡片 / 边框 → 胶囊）。
+   - 验收：明暗截图一致。
+3. **动效降级重写**：把 `custom.css` 末尾全局 `* { animation-duration: 0.01ms !important }` 改为「默认静态 + `@media (prefers-reduced-motion: no-preference)` 内启用」的按组件写法；涉及 `index.module.css`、`PostCard`、`RelatedPosts`、`BlogArchivePage`、`NotFound`、`BlogListPage` 六个文件的 `prefers-reduced-motion` 块。
+   - 验收：开 / 关系统「减少动效」各截图一次。
+4. **容器查询**：`PostCard/styles.module.css`、`RelatedPosts/styles.module.css` 的 576px / 640px 断点改为 `@container`，父级补 `container-type: inline-size`。
+   - 验收：卡片放进窄栏 / 宽栏各截图一次。
+5. **视图过渡（可选）**：列表卡片 → 文章页共享元素过渡；需包裹 `document.startViewTransition`、处理焦点归位、`prefers-reduced-motion` 降级；不支持时直接更新 DOM。
+   - 验收：不支持的浏览器下行为不变。
+6. **无障碍修正**：
+   - `src/theme/BlogArchivePage/index.tsx`：去掉与 `Layout` 重复的 `<main>`；
+   - `src/theme/BlogTagsPostsPage/index.tsx`：站内跳转的 `<Link href>` 改为 `to`；
+   - 归档年份标题 `id={year}` 加前缀（如 `archive-2026`）；
+   - 键盘走查 + axe（首页、列表、文章、归档、搜索）。
+7. **性能小项**：首页 LCP 元素加 `fetchpriority="high"`；长列表评估 `content-visibility: auto`；`static/img/og/*.jpg` 与正文图评估转 WebP（保留 JPEG 兜底以兼容 og:image）。
+
+**出口标准**：明暗 + 减少动效 + 窄屏三套截图无回归；axe 无新增严重项。
+
+## 阶段 P3 · 工程化与内容（持续）
+
+1. **OG 图校验入 CI**：front matter 的 `image` 指向的文件必须存在于 `static/`，缺失即构建失败。
+2. **内容核对**：首页所在地（保定）、教育经历 `2028 - 至今` 等由作者确认后更新 `src/pages/index.tsx`。
+3. **标签页策略**：`/blog/tags` 目前是客户端重定向，评估是否改为构建期不生成。
+4. **回归门禁（可选）**：Lighthouse CI 或构建产物体积预算，超阈值告警。
+5. **文档同步**：每完成一阶段，更新 `README.md` 的依赖版本、Node 要求与「最后更新」日期。
+
+## 暂不建议现在做
+
+- 升级到 Docusaurus v4 正式版（尚未发布）。
+- TypeScript 5.6 → 7.x 大版本升级。
+- 一次性 `future.v4: true` 全开（应逐条开启、逐条回归）。
+- 更换搜索方案（Algolia 等），与本次升级无关。
+
+## 执行记录
+
+### 2026-12-27 · 阶段 0 + P0（分支 `chore/upgrade-p0`，未推送）
+
+基线（改动前，`main`）：
+
+- 构建耗时 29.2s（首次）/ 15.4s（热缓存）；产物 82 个文件、1.77 MB；最大资源 `main.*.js` 493.8 KB、`styles.*.css` 123.5 KB。
+
+已完成：
+
+| # | 内容 | 结果 |
+|---|---|---|
+| 0 | 建分支 `chore/upgrade-p0` | 完成 |
+| 0.1 | `package.json` 的 `engines.node` 改为 `>=20.0` | 完成 |
+| 0.2 | 新增 `.nvmrc`（`22`），`.github/workflows/deploy.yml` 的 `node-version` 改为 `22.x` | 完成 |
+| 0.3 | `npm update eslint typescript-eslint` → eslint 10.17.0、typescript-eslint 8.77.0 | 完成，`npm ls` 依赖树完整 |
+| 0.4 | `README.md` 补充 Node >= 20 环境要求、「最后更新」改为 2026-12-27；`custom.css` 导航栏类名注释经核对与现状一致，无需修改 | 完成 |
+| 0.5 | CI 依赖体检（`npm audit`） | **未做**：当前 npm 镜像（npmmirror）不支持 audit 接口，命令直接报错；如需启用要先换支持 audit 的 registry |
+
+验证（改动后）：
+
+- `npm run lint` 0 错误；`npm run typecheck` 通过。
+- 根路径构建通过：15.4s、82 文件、1.77 MB（与基线一致）。
+- 子路径构建（`FBLOG_SITE_URL=https://guyzeus.github.io`、`FBLOG_SITE_BASE_URL=/Fblog/`）通过：6.9s；CI 防呆校验等效通过（无 `"/assets/`，含 `"/Fblog/assets/`）；`robots.txt` 指向 `https://guyzeus.github.io/Fblog/sitemap.xml`。
+- 未做截图基线：P0 改动不涉及视觉（引擎声明、Node 版本、lint 工具链、文档），视觉回归从 P1-A 第 4 项 `useCssCascadeLayers` 之前再补。
+
+## 参考
+
+- Docusaurus 3.10 发布说明（v4 future flags）：https://docusaurus.io/blog/releases/3.10
+- `docusaurus.config.js` 配置 API（`future` 字段）：https://docusaurus.io/docs/api/docusaurus-config/
+- Docusaurus 3.7（React 19 兼容）：https://docusaurus.io/blog/releases/3.7
