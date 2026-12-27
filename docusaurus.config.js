@@ -87,6 +87,9 @@ const config = {
       // 浏览器存储键自动加站点命名空间（theme → theme-<hash>），避免同域多站点键冲突。
       // 副作用：手动选过明暗主题的访客，下次访问会回到系统默认（一次性）。
       siteStorageNamespacing: true,
+      // 启用 Docusaurus Faster（v4 默认行为）：Rspack 打包 + SWC + Lightning CSS 等。
+      // 需依赖 @docusaurus/faster（已与套件同版本 3.10.2 固定安装）。
+      fasterByDefault: true,
     },
   },
 
