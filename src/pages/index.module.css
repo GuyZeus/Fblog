@@ -105,7 +105,6 @@
   background: var(--gz-accent-gradient);
   color: #fff;
   border-color: transparent;
-  transform: translateY(-2px);
   box-shadow: var(--gz-shadow-md);
 }
 
@@ -175,7 +174,6 @@
 .skillGroup:hover {
   border-color: var(--gz-pill-border);
   box-shadow: var(--gz-shadow-md);
-  transform: translateY(-2px);
 }
 
 .skillLabel {
@@ -220,7 +218,6 @@
   color: var(--gz-accent-text);
   border-color: var(--gz-pill-border);
   background: var(--gz-pill-bg);
-  transform: translateY(-1px);
 }
 
 /* ===== 正在做 ===== */
@@ -299,7 +296,6 @@
 .eduCard:hover {
   border-color: var(--ifm-color-primary);
   box-shadow: var(--gz-shadow-card-hover);
-  transform: translateY(-2px);
   color: inherit;
   text-decoration: none;
 }
@@ -339,7 +335,6 @@
 .eduCard:hover .externalIcon,
 .contactCard:hover .externalIcon {
   color: var(--gz-accent-text);
-  transform: translate(2px, -2px);
 }
 
 /* ===== 联系我 ===== */
@@ -367,7 +362,6 @@
 .contactCard:hover {
   border-color: var(--ifm-color-primary);
   box-shadow: var(--gz-shadow-card-hover);
-  transform: translateY(-2px);
   color: inherit;
   text-decoration: none;
 }
@@ -439,7 +433,6 @@
 .postCard:hover {
   border-color: var(--ifm-color-primary);
   box-shadow: var(--gz-shadow-card-hover);
-  transform: translateY(-3px);
   color: inherit;
   text-decoration: none;
 }
@@ -532,17 +525,22 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* 位移类动效默认关闭，仅在系统未要求「减少动效」时启用（颜色 / 阴影 / 边框过渡仍保留） */
+@media (prefers-reduced-motion: no-preference) {
   .socialBtn:hover,
   .skillGroup:hover,
-  .skillTag:hover,
   .eduCard:hover,
-  .contactCard:hover,
+  .contactCard:hover {
+    transform: translateY(-2px);
+  }
+  .skillTag:hover {
+    transform: translateY(-1px);
+  }
   .postCard:hover {
-    transform: none;
+    transform: translateY(-3px);
   }
   .eduCard:hover .externalIcon,
   .contactCard:hover .externalIcon {
-    transform: none;
+    transform: translate(2px, -2px);
   }
 }

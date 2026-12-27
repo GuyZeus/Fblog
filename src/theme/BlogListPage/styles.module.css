@@ -56,7 +56,6 @@
   background: var(--gz-accent-gradient);
   color: #fff;
   border-color: transparent;
-  transform: translateY(-1px);
   box-shadow: var(--gz-pill-hover-shadow);
   text-decoration: none;
 }
@@ -74,8 +73,9 @@
   color: var(--ifm-color-content-secondary);
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* 位移类动效默认关闭，仅在系统未要求「减少动效」时启用（颜色 / 阴影过渡仍保留） */
+@media (prefers-reduced-motion: no-preference) {
   .rssLink:hover {
-    transform: none;
+    transform: translateY(-1px);
   }
 }

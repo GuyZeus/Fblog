@@ -29,7 +29,6 @@
 .card:focus-within {
   border-color: var(--ifm-color-primary);
   box-shadow: var(--gz-shadow-card-hover);
-  transform: translateY(-3px);
 }
 
 .card:hover::before,
@@ -143,11 +142,6 @@
   transition: transform 0.2s ease;
 }
 
-.card:hover .readMoreIcon,
-.card:focus-within .readMoreIcon {
-  transform: translateX(3px);
-}
-
 @media (max-width: 576px) {
   .card {
     padding: 1.1rem 1.05rem 1rem;
@@ -159,14 +153,15 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* 位移类动效默认关闭，仅在系统未要求「减少动效」时启用（颜色 / 阴影过渡仍保留） */
+@media (prefers-reduced-motion: no-preference) {
   .card:hover,
   .card:focus-within {
-    transform: none;
+    transform: translateY(-3px);
   }
 
   .card:hover .readMoreIcon,
   .card:focus-within .readMoreIcon {
-    transform: none;
+    transform: translateX(3px);
   }
 }

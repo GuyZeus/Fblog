@@ -148,9 +148,8 @@
 }
 
 /* ===== 可访问性与体验增强 ===== */
-html {
-  scroll-behavior: smooth;
-}
+/* 平滑滚动（scroll-behavior: smooth）属于位移动效，移到文件末尾「减少动态效果」的
+   @media (prefers-reduced-motion: no-preference) 里按需启用，默认保持浏览器原生即时滚动 */
 
 /* 键盘导航焦点可见，提升可访问性 */
 :focus-visible {
@@ -211,9 +210,7 @@ html {
   transition: transform 0.2s ease;
 }
 
-.navbar__brand:hover .navbar__logo {
-  transform: translateY(-1px);
-}
+/* 鼠标悬停时 Logo 上移 1px 的位移动效见文件末尾「减少动态效果」块（no-preference 才启用） */
 
 /* 导航链接：胶囊 hover 底 + 激活态渐变短下划线 */
 .navbar .navbar__link {
@@ -516,7 +513,8 @@ html:not(.plugin-pages)
   font-weight: 500;
 }
 
-/* 正文链接：hover 时渐变下划线，强化品牌色 */
+/* 正文链接：hover 时渐变下划线，强化品牌色
+   下划线出现这个最终状态在减少动效下也保留，只是「划出」的过渡动画放到末尾 no-preference 块里按需启用 */
 .markdown a {
   text-decoration: none;
   background-image: var(--gz-accent-gradient);
@@ -524,7 +522,6 @@ html:not(.plugin-pages)
   background-position: 0 100%;
   background-size: 0% 2px;
   padding-bottom: 1px;
-  transition: background-size 0.25s ease;
 }
 .markdown a:hover {
   background-size: 100% 2px;
@@ -693,7 +690,6 @@ aside.col--3 > nav.thin-scrollbar a[aria-current="page"] {
 .pagination-nav__link:hover {
   border-color: var(--ifm-color-primary);
   box-shadow: var(--gz-shadow-card-hover);
-  transform: translateY(-2px);
   text-decoration: none;
 }
 
@@ -757,7 +753,6 @@ a[rel='tag']:focus-visible {
   border-color: transparent;
   background: var(--gz-accent-gradient);
   color: #fff;
-  transform: translateY(-2px);
   box-shadow: var(--gz-pill-hover-shadow);
 }
 /* 计数徽标 */
@@ -847,7 +842,6 @@ html[class*='docusaurus-search-local'] section > article:hover,
 html[class*='docusaurus-search-local'] section > article:focus-within {
   border-color: var(--ifm-color-primary);
   box-shadow: var(--gz-shadow-card-hover);
-  transform: translateY(-2px);
 }
 
 html[class*='docusaurus-search-local'] section > article > h2 {
@@ -907,32 +901,37 @@ html[class*='docusaurus-search-local'] section > article mark {
   }
 }
 
-/* ===== 减少动态效果：统一关闭移动与动画（保留颜色反馈） ===== */
-@media (prefers-reduced-motion: reduce) {
+/* ===== 减少动态效果：默认静态，仅在系统未要求「减少动效」时按需启用位移动效 =====
+   不再用全局 * { animation-duration: 0.01ms !important } 一刀切压缩所有过渡：
+   - 位移类动效（transform 上浮 / 滑入、平滑滚动、正文链接下划线划出过渡）默认不生效，
+     统一写在 @media (prefers-reduced-motion: no-preference) 里作为 opt-in；
+   - 颜色 / 背景 / 边框 / 阴影 等非位移过渡继续保留；
+   - 关闭位移时元素仍保持最终静态布局：激活导航下划线 translateX(-50%) 属于静态居中定位，
+     留在原处即可，不再需要 !important 覆盖。 */
+@media (prefers-reduced-motion: no-preference) {
   html {
-    scroll-behavior: auto;
+    scroll-behavior: smooth;
   }
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .navbar__brand:hover .navbar__logo {
+    transform: translateY(-1px);
   }
 
-  .navbar__brand:hover .navbar__logo,
-  .navbar .navbar__link--active::after,
+  .markdown a {
+    transition: background-size 0.25s ease;
+  }
+
+  .pagination-nav__link:hover {
+    transform: translateY(-2px);
+  }
+
   a[rel='tag']:hover,
-  a[rel='tag']:focus-visible,
-  .pagination-nav__link:hover,
+  a[rel='tag']:focus-visible {
+    transform: translateY(-2px);
+  }
+
   html[class*='docusaurus-search-local'] section > article:hover,
   html[class*='docusaurus-search-local'] section > article:focus-within {
-    transform: none !important;
-  }
-
-  .navbar .navbar__link--active::after {
-    transform: translateX(-50%) !important;
+    transform: translateY(-2px);
   }
 }

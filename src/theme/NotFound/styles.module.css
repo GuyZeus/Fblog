@@ -71,7 +71,6 @@
 .primary:hover {
   color: #fff;
   text-decoration: none;
-  transform: translateY(-2px);
   box-shadow: var(--gz-shadow-card-hover);
 }
 
@@ -85,7 +84,6 @@
   color: var(--gz-accent-text);
   border-color: var(--ifm-color-primary);
   text-decoration: none;
-  transform: translateY(-2px);
   box-shadow: var(--gz-shadow-md);
 }
 
@@ -100,9 +98,10 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* 位移类动效默认关闭，仅在系统未要求「减少动效」时启用（颜色 / 阴影过渡仍保留） */
+@media (prefers-reduced-motion: no-preference) {
   .primary:hover,
   .secondary:hover {
-    transform: none;
+    transform: translateY(-2px);
   }
 }
