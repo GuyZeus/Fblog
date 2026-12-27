@@ -1,8 +1,8 @@
 import Link from '@docusaurus/Link';
 import {translate} from '@docusaurus/Translate';
 import {usePluralForm} from '@docusaurus/theme-common';
-import {useDateTimeFormat} from '@docusaurus/theme-common/internal';
 import type {ReactNode} from 'react';
+import {useDateTimeFormat} from '@site/src/utils/useDateTimeFormat';
 import {
   ArrowRightIcon,
   CalendarIcon,

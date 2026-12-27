@@ -11,7 +11,7 @@ import BlogListPageStructuredData from '@theme/BlogListPage/StructuredData';
 import SearchMetadata from '@theme/SearchMetadata';
 import type {Props} from '@theme/BlogListPage';
 import type {ReactNode} from 'react';
-import PostCard, {getPostExcerpt} from '@site/src/components/PostCard';
+import PostList from '@site/src/components/PostList';
 import {RssIcon} from '@site/src/components/icons';
 import styles from './styles.module.css';
 
@@ -69,23 +69,7 @@ function BlogListPageContent({
         <p className={styles.subtitle}>{tagline}</p>
       </header>
 
-      <ul className={styles.list}>
-        {items.map(({content}) => {
-          const postMetadata = content.metadata;
-          return (
-            <li key={postMetadata.permalink}>
-              <PostCard
-                title={postMetadata.title}
-                permalink={postMetadata.permalink}
-                date={postMetadata.date}
-                description={getPostExcerpt(postMetadata)}
-                readingTime={postMetadata.readingTime}
-                tags={postMetadata.tags}
-              />
-            </li>
-          );
-        })}
-      </ul>
+      <PostList items={items} />
 
       <BlogListPaginator metadata={metadata} />
     </BlogLayout>

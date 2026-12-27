@@ -74,15 +74,6 @@
   color: var(--ifm-color-content-secondary);
 }
 
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .rssLink:hover {
     transform: none;

@@ -1,0 +1,10 @@
+/* 文章卡片列表：博客列表页 / 标签文章页共用 */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}

@@ -1,11 +1,11 @@
 import {translate} from '@docusaurus/Translate';
 import {useBlogPost} from '@docusaurus/plugin-content-blog/client';
 import {usePluralForm} from '@docusaurus/theme-common';
-import {useDateTimeFormat} from '@docusaurus/theme-common/internal';
 import clsx from 'clsx';
 import type {Props} from '@theme/BlogPostItem/Header/Info';
 import type {ReactNode} from 'react';
 import {CalendarIcon, ClockIcon} from '@site/src/components/icons';
+import {useDateTimeFormat} from '@site/src/utils/useDateTimeFormat';
 import styles from './styles.module.css';
 
 // 与主题默认实现完全一致的阅读时长文案 / 复数处理
