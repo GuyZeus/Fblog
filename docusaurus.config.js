@@ -75,6 +75,15 @@ const config = {
   organizationName: 'GuyZeus',
   projectName: 'Fblog',
 
+  // Docusaurus v4 预备：逐条开启 future flag（每条单独提交，便于定位回归）。
+  // removeLegacyPostBuildHeadAttribute：移除旧的 postBuild({head}) API，
+  // 本站插件（robots.js）未使用 head 参数，开启后行为不变。
+  future: {
+    v4: {
+      removeLegacyPostBuildHeadAttribute: true,
+    },
+  },
+
   // 断链门禁：站内死链、失效锚点、Markdown 相对链接失效均令构建失败，
   // 避免坏链接随部署上线（如需临时放行，改回 'warn' 并在修复后恢复）。
   onBrokenLinks: 'throw',
