@@ -5,6 +5,7 @@
  *
  * 结构约定：
  * 1. 设计变量（:root / :root[data-theme="dark"]）统一收敛在本文件顶部的 --gz-* 与 --ifm-* 令牌中；
+ *    明暗成对的 --gz-* 颜色用 light-dark(浅, 深)，只有 --ifm-*、阴影与代码高亮行仍在深色块覆写；
  * 2. 全局组件样式仅使用 Infima 稳定类名、稳定属性选择器或本站自定义类名；
  * 3. 页面级模块样式放在各自的 CSS Modules 中，不依赖 Docusaurus 哈希类名。
  */
@@ -50,12 +51,12 @@
   --gz-divider: light-dark(#e9ecf4, #262636);
   --gz-shadow-card-hover: 0 14px 34px rgba(35, 48, 110, 0.12);
 
-  /* 品牌浅色胶囊（标签、计数徽标、导航 hover 底） */
-  --gz-pill-bg: rgba(66, 99, 235, 0.08);
-  --gz-pill-border: rgba(66, 99, 235, 0.22);
-  --gz-pill-text: #2f4dc9;
-  --gz-badge-bg: rgba(66, 99, 235, 0.16);
-  --gz-badge-text: #273fae;
+  /* 品牌浅色胶囊（标签、计数徽标、导航 hover 底）：颜色用 light-dark(浅, 深)，hover 阴影仍在深色块覆写 */
+  --gz-pill-bg: light-dark(rgba(66, 99, 235, 0.08), rgba(116, 192, 252, 0.14));
+  --gz-pill-border: light-dark(rgba(66, 99, 235, 0.22), rgba(116, 192, 252, 0.3));
+  --gz-pill-text: light-dark(#2f4dc9, #a5d8ff);
+  --gz-badge-bg: light-dark(rgba(66, 99, 235, 0.16), rgba(116, 192, 252, 0.24));
+  --gz-badge-text: light-dark(#273fae, #cfe8ff);
   --gz-pill-hover-shadow: 0 4px 14px rgba(66, 99, 235, 0.28);
 
   /* 首页 Hero 光晕（非常淡，不影响文字对比度） */
@@ -127,11 +128,6 @@
      随 color-scheme（data-theme）自动取值，这里只保留无法用 light-dark() 表达的阴影。 */
   --gz-shadow-card-hover: 0 16px 36px rgba(0, 0, 0, 0.55);
 
-  --gz-pill-bg: rgba(116, 192, 252, 0.14);
-  --gz-pill-border: rgba(116, 192, 252, 0.3);
-  --gz-pill-text: #a5d8ff;
-  --gz-badge-bg: rgba(116, 192, 252, 0.24);
-  --gz-badge-text: #cfe8ff;
   --gz-pill-hover-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 
   --ifm-background-color: #0f0f17;
