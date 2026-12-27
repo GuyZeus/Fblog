@@ -29,6 +29,8 @@ Fblog/
 
 ## 本地开发
 
+> 环境要求：Node.js >= 20（`@docusaurus/core` 3.10 的最低要求）。推荐使用仓库根目录 `.nvmrc` 指定的版本（22），CI 与之一致。
+
 ```bash
 npm install        # 安装依赖（首次或依赖变更后）
 npm start          # 开发预览，热更新，默认 http://localhost:3000
@@ -145,4 +147,4 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 
 ---
 
-_最后更新：2026-12-18_
+_最后更新：2026-12-27_

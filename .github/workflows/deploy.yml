@@ -28,7 +28,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20.x
+          # 与仓库根目录 .nvmrc 保持一致（@docusaurus/core 3.10 要求 Node >= 20）
+          node-version: 22.x
           cache: npm
 
       - name: Install dependencies
