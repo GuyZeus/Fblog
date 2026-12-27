@@ -86,8 +86,10 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 
 1. **暗色模式防白闪**：`docusaurus.config.js` 的 `headTags` 加 `<meta name="color-scheme" content="light dark">`；`src/css/custom.css` 的 `:root` 加 `color-scheme: light dark`。
    - 验收：暗色系统下首屏无白闪。
+   - **2026-12-27 已完成**：`72a149e`；详见执行记录。
 2. **令牌现代化**：把 `--gz-*` 颜色逐步改为 `light-dark(浅, 深)`，保留现有 `:root[data-theme="dark"]` 覆盖作为降级；一次改一类（品牌色 → 卡片 / 边框 → 胶囊）。
    - 验收：明暗截图一致。
+   - **2026-12-27 已完成**：`454206d`（品牌强调色）、`5aa9b29`（卡片/边框/正文/页脚）、`3e5236e`（胶囊/徽标）；详见执行记录。
 3. **动效降级重写**：把 `custom.css` 末尾全局 `* { animation-duration: 0.01ms !important }` 改为「默认静态 + `@media (prefers-reduced-motion: no-preference)` 内启用」的按组件写法；涉及 `index.module.css`、`PostCard`、`RelatedPosts`、`BlogArchivePage`、`NotFound`、`BlogListPage` 六个文件的 `prefers-reduced-motion` 块。
    - 验收：开 / 关系统「减少动效」各截图一次。
 4. **容器查询**：`PostCard/styles.module.css`、`RelatedPosts/styles.module.css` 的 576px / 640px 断点改为 `@container`，父级补 `container-type: inline-size`。
@@ -119,6 +121,35 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-27 · P2-2 令牌现代化 light-dark()（分支 `chore/upgrade-p2`，`454206d` `5aa9b29` `3e5236e`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 改动范围 | `src/css/custom.css`：20 个明暗成对的 `--gz-*` 颜色令牌（22 处 `light-dark()` 用法）由「`:root` 浅色 + `:root[data-theme="dark"]` 覆写」改为 `:root` 中的 `light-dark(浅, 深)`；按计划分 3 类、3 个提交：① 品牌强调色（`--gz-gradient-soft` `--gz-accent-text` `--gz-title-gradient`，并删除两主题同值的 `--gz-purple` `--gz-accent-gradient` 深色重复声明）② 卡片 / 边框 / 正文 / 页脚 / 光晕（`--gz-card-bg` `--gz-border` `--gz-divider` `--gz-hero-glow-a/b` `--gz-blockquote-bg` `--gz-table-head-bg` `--gz-table-stripe-bg` `--gz-code-border` `--gz-inline-code-bg` `--gz-inline-code-border` `--gz-footer-bg`）③ 胶囊 / 徽标（`--gz-pill-bg/border/text` `--gz-badge-bg/text`） |
+| 保留在深色块 | `--ifm-*` 令牌（Infima 覆盖，非本期范围）、阴影（`--gz-shadow-card-hover` `--gz-pill-hover-shadow` `--gz-shadow-md/lg`，不是 `<color>` 无法用 `light-dark()`）、`--docusaurus-highlighted-code-line-bg`、`--ifm-navbar-search-input-*` |
+| 降级 | 无需手写降级：Lightning CSS 把 `light-dark()` 编译为 `@supports (color: light-dark(red, red))`（原生路径）+ `@supports not (...)`（旧浏览器：`--csstools-light-dark-toggle--N` + `--csstools-color-scheme--light` 开关变量，随 `color-scheme` / `data-theme` 切换）；产物 CSS 中 `light-dark(` 共 24 处（22 处令牌用法 + 2 处 `@supports` 条件） |
+| 生效验证 | 探针元素实测：`data-theme=light` → `#2f4dc9` / `#ffffff`；`data-theme=dark` → `#a5d8ff` / `#1a1a25`；移除 `data-theme`（JS 未执行）→ 跟随系统偏好（本机浅色系统下取浅色值） |
+| 视觉回归 | 每类改完各采 7 页 × 明暗 14 组快照与 P1-C 基线比对：三组均 **计算样式 0 差异**；像素差异连通块仅两处鼠标指针光斑（(558–594, 19–55)、(74–110, 147–184)）与搜索框闪烁光标（x=32–33），无页面内容变化 |
+| 体积 | `styles.*.css` 原始 132.0 → **149.1 KB**（+17.1 KB，来自 Lightning CSS 生成的旧浏览器降级变量与 `@supports` 双份声明）；gzip 25.8 KB |
+| 构建 | lint 0 / typecheck 0；根路径与 `/Fblog/` 子路径构建均通过防呆校验（3/0 与 0/3）；全站产物 81 文件 / 1.81 MB |
+
+说明：
+
+- 采集环境特性：内置浏览器后台标签帧被节流时，切换 `data-theme` 后 `color` 过渡（0.2s）在墙钟上可能 2s 才推进完，等待不足会读到中间态（曾误报 search-dark 15 处导航栏令牌差异）。快照脚本已改为轮询 `.navbar__title` 颜色到达目标值再采样，与站点代码无关。
+- 后续可选项（不在本期）：把 `--ifm-*` 令牌也迁到 `light-dark()`；或调整 `faster` 的 Lightning CSS 目标以去掉降级体积。
+
+### 2026-12-27 · P2-1 暗色模式防白闪 color-scheme（分支 `chore/upgrade-p2`，`72a149e`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| headTags | `docusaurus.config.js` 的 `headTags` 新增 `<meta name="color-scheme" content="light dark">`；产物中位于 `<head>` 内、样式表 `<link rel=stylesheet>` 与 `<script defer>` 之前 |
+| CSS | `src/css/custom.css`：`:root` 加 `color-scheme: light dark`（JS 未执行时跟随系统）；新增 `:root[data-theme="light"] { color-scheme: light }`，`:root[data-theme="dark"]` 块加 `color-scheme: dark` —— 让滚动条 / 表单控件 / 画布底色跟随实际生效的主题（含手动覆盖主题），与 Docusaurus `<body>` 开头内联脚本在首屏绘制前写入的 `data-theme` 对应 |
+| 生效验证 | 浏览器实测 computed `color-scheme`：`data-theme=light` → `light`；`data-theme=dark` → `dark`；无 `data-theme` → `light dark`；`meta` 为 `light dark` |
+| 视觉回归 | 7 页 × 明暗 14 组快照 vs P1-C 基线：计算样式 0 差异；像素差异仅为鼠标指针光斑 / 搜索框光标（同上说明） |
+| 构建 | lint 0 / typecheck 0；根路径防呆 3/0，子路径防呆 0/3（meta 同步输出）；全站产物 81 文件 / 1.80 MB |
+
+注：Infima 自身已在 `html` 上设置 `color-scheme: var(--ifm-color-scheme)`（`--ifm-color-scheme` 随 `data-theme=dark` 变 `dark`）；本次按其上层语义显式补齐 `:root` 声明，并保证 JS 未执行时退回 `light dark` 跟随系统。
 
 ### 2026-12-27 · P1-C 降低 swizzle 耦合（分支 `chore/upgrade-p1`，`fc65f2f`，未推送）
 
