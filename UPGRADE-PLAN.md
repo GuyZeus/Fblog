@@ -78,7 +78,9 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 4. `src/theme/BlogPostItem/index.tsx`：确认 `useBlogPost()`、`@theme-original/BlogPostItem` 在 v4 下的替代路径，必要时提前加抽象层。
 5. 验收：以上页面截图与基线一致；`onBrokenLinks: 'throw'` 构建仍通过。
 
-**出口标准**：5 个 flag 全开 + React 19 下双站点构建通过、截图无回归、构建耗时 / 体积有记录。
+> **2026-12-27 已完成**：`fc65f2f`；详见执行记录。
+
+**出口标准**：4 个可开启 flag 全开（`useCssCascadeLayers` 实测回归，挪至 P2 前置）+ React 19 + P1-C 下双站点构建通过、截图无回归、构建耗时 / 体积有记录。
 
 ## 阶段 P2 · 现代 Web 能力与体验
 
@@ -117,6 +119,22 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-27 · P1-C 降低 swizzle 耦合（分支 `chore/upgrade-p1`，`fc65f2f`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 1 共享列表组件 | 新增 `src/components/PostList/index.tsx` + `styles.module.css`，抽出 `BlogListPage` 与 `BlogTagsPostsPage` 重复的 `<ul>` + `PostCard` 映射；两个页面改为 `<PostList items={items} />`，各自 CSS 删除 `.list` |
+| 2 internal 依赖 | `src/` 内 `@docusaurus/theme-common/internal` 导入清零：新增 `src/utils/useDateTimeFormat.ts`（用公开的 `useDocusaurusContext` + `i18n.localeConfigs[currentLocale].calendar` 实现等价逻辑），替换 `PostCard`、`BlogArchivePage`、`BlogPostItem/Header/Info` 三处；新增 `src/utils/blogTranslations.ts` 的 `useBlogTagsPostsPageTitle`（用公开 `translate` + `usePluralForm`，文案与主题 zh-Hans 翻译一致），替换 `BlogTagsPostsPage` |
+| 2 评估结论 | `BlogListPage`、`BlogTagsPostsPage`、`BlogArchivePage` 为完全替换结构（自定义 header / RSS / 卡片 / 单列年份归档），wrapper 只能在首尾加内容、无法改内部，维持完全替换，但已不依赖任何 internal API；`BlogPostItem` 本就是 wrapper（`@theme-original/BlogPostItem` + 公开 `useBlogPost`），子 swizzle（Header/Authors、Header/Info、Header/Title）均为 safe swizzle |
+| 3 `/blog/tags` 重定向 | `BlogTagsListPage` 去掉 `react-router-dom@5` 的 `Redirect`，改为 `useEffect` + `window.location.replace(useBaseUrl('/blog'))`，渲染 `null`（产物为空壳，约 3.2 KB，无 `<main>`）；`package.json` 未直接依赖 react-router-dom（仅随 `@docusaurus/core` / `theme-classic` 间接存在），无需改动 |
+| 3 sitemap 排除 | 仍成立：`sitemap.xml` 7 条 URL，无 `blog/tags`、`/search`、`/docs` |
+| 4 BlogPostItem 核对 | 已确认 `src/theme/BlogPostItem/index.tsx` 为 wrapper 模式，`useBlogPost` 从公开的 `@docusaurus/plugin-content-blog/client` 导入 |
+| 构建 | lint 0 / typecheck 0；根路径构建通过（81 文件 / 1.79 MB，`main.d4a40955.js` 549.3 KB、`styles.c8e886a6.css` 132.0 KB，JS 合计 49 文件 / 922.7 KB，与 P1-B 持平）；子路径构建通过（CI 防呆等效校验：根路径资源 0、子路径资源 3；`robots.txt` 指向 `https://guyzeus.github.io/Fblog/sitemap.xml`） |
+| 视觉回归 | 7 页 × 明暗 14 组快照：**计算样式 0 差异**；像素差异只在右上角鼠标指针光斑（bbox ≈ (558,19,595,56) light / (562,22,591,50) dark，search 页另含输入框闪烁光标 x=32–33），bbox 之外差异像素 0 |
+| 功能验证 | `/blog/tags`（根路径）→ `/blog`；从标签页点击「查看所有标签」→ SPA 跳转后重定向到 `/blog`；标签文章页 `h1` 与 `title` 为「1 篇博文 含有标签「Docusaurus」」，与改动前一致；子路径构建（`/Fblog/` 前缀静态服务）下 `/Fblog/blog/tags` → `/Fblog/blog/` |
+
+遗留：无。P1 阶段完成（P1-A 4 项开启 + 1 项挪至 P2 前置，P1-B React 19，P1-C）；下一阶段 P2。
 
 ### 2026-12-27 · P1-B React 18 → 19（分支 `chore/upgrade-p1`，`81a7c52`，未推送）
 
