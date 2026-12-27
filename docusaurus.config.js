@@ -112,6 +112,13 @@ const config = {
   // headTags 的 href 不会被 Docusaurus 自动加 baseUrl，需基于 baseUrl 手动拼接（根路径下与原绝对路径一致）；
   // theme-color 已在上方 metadata 中声明，此处不重复。
   headTags: [
+    // 首屏即告知浏览器本站同时支持明 / 暗两种配色：在样式表加载与 body 开头脚本
+    // 写入 data-theme 之前，画布底色 / 滚动条 / 表单控件就按系统偏好取色，减少暗色系统下的白闪。
+    // 不覆盖手动选择的主题：data-theme 写入后由 custom.css 的 :root[data-theme] 规则接管。
+    {
+      tagName: 'meta',
+      attributes: {name: 'color-scheme', content: 'light dark'},
+    },
     {
       tagName: 'link',
       attributes: {rel: 'manifest', href: `${baseUrl}site.webmanifest`},

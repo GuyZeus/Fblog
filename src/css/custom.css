@@ -10,6 +10,10 @@
  */
 
 :root {
+  /* 浏览器原生 UI（画布底色、滚动条、表单控件）先跟随系统偏好；
+     data-theme 写入后由下方 :root[data-theme="light" / "dark"] 规则钉到实际生效的主题。 */
+  color-scheme: light dark;
+
   /* 主色（蓝）及其阶梯，对应原 --accent: #4263eb */
   --ifm-color-primary: #4263eb;
   --ifm-color-primary-dark: #3453d6;
@@ -92,10 +96,19 @@
   --ifm-navbar-search-input-placeholder-color: #5f6672;
 }
 
+/* 让原生 UI 跟随实际生效的主题：data-theme 由 <body> 开头的内联脚本在首屏绘制前写入
+   （localStorage → 系统偏好 → light），因此浅色系统里手动选深色、深色系统里手动选浅色
+   都能拿到匹配的滚动条 / 表单控件 / 画布底色。未写入时（JS 未执行）保持 :root 的 light dark。 */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 /* ===== 深色主题，对应原 html[data-theme="dark"] =====
    选择器需带上 :root，才能压过 Infima 自带的 html[data-theme='dark']
    令牌（否则深色下的文字 / 背景 / 表面色会被主题默认值覆盖）。 */
 :root[data-theme="dark"] {
+  color-scheme: dark;
+
   --ifm-color-primary: #74c0fc;
   --ifm-color-primary-dark: #4eaefb;
   --ifm-color-primary-darker: #3aa3fa;
