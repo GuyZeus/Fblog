@@ -92,6 +92,7 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
    - **2026-12-27 已完成**：`454206d`（品牌强调色）、`5aa9b29`（卡片/边框/正文/页脚）、`3e5236e`（胶囊/徽标）；详见执行记录。
 3. **动效降级重写**：把 `custom.css` 末尾全局 `* { animation-duration: 0.01ms !important }` 改为「默认静态 + `@media (prefers-reduced-motion: no-preference)` 内启用」的按组件写法；涉及 `index.module.css`、`PostCard`、`RelatedPosts`、`BlogArchivePage`、`NotFound`、`BlogListPage` 六个文件的 `prefers-reduced-motion` 块。
    - 验收：开 / 关系统「减少动效」各截图一次。
+   - **2026-12-27 已完成**：`a096ec9`；详见执行记录。
 4. **容器查询**：`PostCard/styles.module.css`、`RelatedPosts/styles.module.css` 的 576px / 640px 断点改为 `@container`，父级补 `container-type: inline-size`。
    - 验收：卡片放进窄栏 / 宽栏各截图一次。
 5. **视图过渡（可选）**：列表卡片 → 文章页共享元素过渡；需包裹 `document.startViewTransition`、处理焦点归位、`prefers-reduced-motion` 降级；不支持时直接更新 DOM。
@@ -121,6 +122,26 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-27 · P2-3 动效降级重写：默认静态 + no-preference（分支 `chore/upgrade-p2`，`a096ec9`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 改动范围 | 8 个 CSS 文件：`src/css/custom.css`、`src/pages/index.module.css`、`src/components/PostCard/styles.module.css`、`src/components/RelatedPosts/styles.module.css`、`src/theme/BlogArchivePage/styles.module.css`、`src/theme/BlogListPage/styles.module.css`、`src/theme/BlogTagsPostsPage/styles.module.css`、`src/theme/NotFound/styles.module.css`（计划列 6 个 + 首页；`BlogTagsPostsPage` 同模式一并纳入，即 7 个 CSS Modules 文件 + `custom.css`） |
+| 移除全局压缩 | 删除 `custom.css` 末尾 `@media (prefers-reduced-motion: reduce)` 内的 `* { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }` 及整串 `transform: none !important`（含激活导航下划线 `translateX(-50%)` 的 `!important` 覆盖）；改后产物 CSS 中 `0.01ms` 计数为 0 |
+| 默认静态 | 各 hover 规则里的位移动画 `transform: translateY(-2px/-3px/-1px)`、`translateX(±2/3px)`、`translate(2px, -2px)` 从基础规则移除；`html { scroll-behavior: smooth }` 与 `.markdown a` 的下划线划出过渡（`transition: background-size 0.25s ease`）也移出基础规则；`.navbar .navbar__link--active::after` 的 `translateX(-50%)` 属静态居中定位，保留在基础规则 |
+| opt-in 启用 | 统一放进各文件末尾 `@media (prefers-reduced-motion: no-preference)` 块（产物 CSS 中 8 个块逐一核对：`custom.css` 滚动 + Logo hover + 正文链接过渡 + 3 组分页/标签/搜索卡片 hover；首页 4 组；6 个模块各 1 组）；`.markdown a:hover { background-size: 100% 2px }` 最终状态保留在默认规则（减少动效下下划线即时出现，只是不做「划出」动画） |
+| 保留的过渡 | 颜色 / 背景 / 边框 / 阴影 / 透明度等非位移过渡（`transition` 声明及 0.2s 时长）原样保留，未再被全局压缩；vendor Infima 自带的 `@media (prefers-reduced-motion: reduce) { :root { --ifm-transition-fast: 0s; --ifm-transition-slow: 0s } }` 仍在（保持原样） |
+| 行为验证（媒体特性切换） | 本机无头 Chrome（CDP 端口 9531/9532）通过原生 CDP `Emulation.setEmulatedMedia` 切换 `prefers-reduced-motion`（内置浏览器通道不支持该 CDP 域）：`reduce` 下 `matchMedia('(prefers-reduced-motion: reduce)').matches=true`、`html` computed `scroll-behavior: auto`；`no-preference` 下 `reduce=false`、`scroll-behavior: smooth`。16 个悬停点逐一实测：default 下位移矩阵与改前一致（homePostCard / blogCard / relatedPostCard `-3px`，socialBtn / eduCard / contactCard / tagPill / pagination / notFoundPrimary / notFoundSecondary / searchArticle `-2px`，skillTag / blogRssLink `-1px`，tagAllTagsLink `translateX(-2px)`，archiveItem `translateX(3px)`，正文链接 `transform: none`）；`reduce` 下 16 处 `transform` 全部为 `none`，边框 / 背景 / 阴影的 hover 颜色反馈保留（如首页卡片 hover 边框仍为 `rgb(66, 99, 235)`、阴影仍在）；`.markdown a` hover 下划线两种模式均为 `100% 2px`，default 过渡属性为 `background-size`、reduce 回落到 vendor hash-link 的 `opacity`（Infima 变量 0s） |
+| 视觉回归（默认模式） | 内置浏览器采 7 页 × 明暗 14 组快照 `after-p2e` 与 P1-C 基线 `after-p1c2` 比对：**计算样式 0 差异**；像素差异 0.231%–0.431%，连通块仅为鼠标指针光斑（(558–594, 19–55) / (562–590, 22–49)）、自动化光标（约 (326–362, 159–195)）与搜索页输入框闪烁光标（(32–33, 161–178)），无页面内容变化 |
+| 视觉回归（减少动效） | 无头 Chrome 同视口 670×733，分别以 `reduce` 与 `no-preference` 各采 7 页 × 明暗 14 张截图（`after-p2e-reduce` / `after-p2e-default-hl`）：两组 **14/14 张像素完全一致（0 像素差异）**，静态首屏不因关闭动效产生任何布局或外观变化 |
+| 构建 | lint 0 / typecheck 0；根路径与 `/Fblog/` 子路径构建均通过防呆校验（3/0 与 0/3）；`robots.txt` 的 Sitemap 随 baseUrl；产物 CSS 两种构建均 `no-preference` 8 块 / `0.01ms` 0 处 |
+
+说明：
+
+- 计划列 6 个模块文件，实际改动 7 个：`BlogTagsPostsPage/styles.module.css` 也有同构的 `prefers-reduced-motion: reduce` 块（`.allTagsLink:hover { transform: translateX(-2px) }`），一并迁移保持全站一致。
+- 验收「开 / 关系统『减少动效』各截图一次」：系统级开关需人工操作，本轮以无头 Chrome 的 `Emulation.setEmulatedMedia` 切换媒体特性等价验证并各出 14 张截图；人工复核可在系统「辅助功能 → 视觉效果 → 动画效果」关闭后确认悬停卡片/按钮无上浮、锚点跳转即时滚动。
+- 遗留可选项（不在本期）：vendor（Infima / Docusaurus 主题）自带的位移动效（如移动端侧栏抽屉）仍按 vendor 自身策略处理，不在自定义样式范围。
 
 ### 2026-12-27 · P2-2 令牌现代化 light-dark()（分支 `chore/upgrade-p2`，`454206d` `5aa9b29` `3e5236e`，未推送）
 
