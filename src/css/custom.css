@@ -43,10 +43,11 @@
     light-dark(#7950f2, #b197fc) 100%
   );
 
-  /* 卡片 / 边框 / 分隔线 / 阴影 */
-  --gz-card-bg: #ffffff;
-  --gz-border: #e4e7f1;
-  --gz-divider: #e9ecf4;
+  /* 卡片 / 边框 / 分隔线：颜色改为 light-dark(浅, 深)；
+     阴影不是 <color>，无法传给 light-dark()，仍在深色块里单独覆写 */
+  --gz-card-bg: light-dark(#ffffff, #1a1a25);
+  --gz-border: light-dark(#e4e7f1, #2b2b3c);
+  --gz-divider: light-dark(#e9ecf4, #262636);
   --gz-shadow-card-hover: 0 14px 34px rgba(35, 48, 110, 0.12);
 
   /* 品牌浅色胶囊（标签、计数徽标、导航 hover 底） */
@@ -57,20 +58,20 @@
   --gz-badge-text: #273fae;
   --gz-pill-hover-shadow: 0 4px 14px rgba(66, 99, 235, 0.28);
 
-  /* 首页 Hero 浅色光晕（非常淡，不影响文字对比度） */
-  --gz-hero-glow-a: rgba(66, 99, 235, 0.1);
-  --gz-hero-glow-b: rgba(121, 80, 242, 0.05);
+  /* 首页 Hero 光晕（非常淡，不影响文字对比度） */
+  --gz-hero-glow-a: light-dark(rgba(66, 99, 235, 0.1), rgba(116, 192, 252, 0.12));
+  --gz-hero-glow-b: light-dark(rgba(121, 80, 242, 0.05), rgba(121, 80, 242, 0.1));
 
   /* 正文排版细节 */
-  --gz-blockquote-bg: rgba(66, 99, 235, 0.05);
-  --gz-table-head-bg: #f1f4fb;
-  --gz-table-stripe-bg: #f8f9fd;
-  --gz-code-border: #e3e7f0;
-  --gz-inline-code-bg: rgba(201, 42, 42, 0.06);
-  --gz-inline-code-border: rgba(201, 42, 42, 0.14);
+  --gz-blockquote-bg: light-dark(rgba(66, 99, 235, 0.05), rgba(116, 192, 252, 0.07));
+  --gz-table-head-bg: light-dark(#f1f4fb, #1f1f2c);
+  --gz-table-stripe-bg: light-dark(#f8f9fd, #16161f);
+  --gz-code-border: light-dark(#e3e7f0, #2b2b3c);
+  --gz-inline-code-bg: light-dark(rgba(201, 42, 42, 0.06), rgba(255, 107, 107, 0.12));
+  --gz-inline-code-border: light-dark(rgba(201, 42, 42, 0.14), rgba(255, 107, 107, 0.25));
 
-  /* 页脚（始终为深色样式） */
-  --gz-footer-bg: #12121c;
+  /* 页脚（始终为深色样式，深色主题下略深一档） */
+  --gz-footer-bg: light-dark(#12121c, #0f0f17);
 
   /* 基础排版 */
   --ifm-code-font-size: 95%;
@@ -122,13 +123,8 @@
   --ifm-color-primary-lighter: #a5d8ff;
   --ifm-color-primary-lightest: #cfe8ff;
 
-  /* 品牌强调色（--gz-purple / --gz-accent-gradient / --gz-gradient-soft /
-     --gz-accent-text / --gz-title-gradient）已改为 :root 中的 light-dark(浅, 深)，
-     随 color-scheme（data-theme）自动取值，这里不再重复声明。 */
-
-  --gz-card-bg: #1a1a25;
-  --gz-border: #2b2b3c;
-  --gz-divider: #262636;
+  /* 品牌色 / 卡片 / 边框 / 正文 / 页脚等成对颜色已改为 :root 中的 light-dark(浅, 深)，
+     随 color-scheme（data-theme）自动取值，这里只保留无法用 light-dark() 表达的阴影。 */
   --gz-shadow-card-hover: 0 16px 36px rgba(0, 0, 0, 0.55);
 
   --gz-pill-bg: rgba(116, 192, 252, 0.14);
@@ -137,18 +133,6 @@
   --gz-badge-bg: rgba(116, 192, 252, 0.24);
   --gz-badge-text: #cfe8ff;
   --gz-pill-hover-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-
-  --gz-hero-glow-a: rgba(116, 192, 252, 0.12);
-  --gz-hero-glow-b: rgba(121, 80, 242, 0.1);
-
-  --gz-blockquote-bg: rgba(116, 192, 252, 0.07);
-  --gz-table-head-bg: #1f1f2c;
-  --gz-table-stripe-bg: #16161f;
-  --gz-code-border: #2b2b3c;
-  --gz-inline-code-bg: rgba(255, 107, 107, 0.12);
-  --gz-inline-code-border: rgba(255, 107, 107, 0.25);
-
-  --gz-footer-bg: #0f0f17;
 
   --ifm-background-color: #0f0f17;
   --ifm-background-surface-color: #1a1a25;
