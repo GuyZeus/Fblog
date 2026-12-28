@@ -117,6 +117,7 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 1. **OG 图校验入 CI**：front matter 的 `image` 指向的文件必须存在于 `static/`，缺失即构建失败。
    - **2026-12-28 已完成**：`6e51801`；详见执行记录。
 2. **内容核对**：首页所在地（保定）、教育经历 `2028 - 至今` 等由作者确认后更新 `src/pages/index.tsx`。
+   - **2026-12-28 已完成（教育经历跳过）**：`2676c63` 所在地按作者确认改为「苏州」；教育经历按要求跳过、保持现状；详见执行记录。
 3. **标签页策略**：`/blog/tags` 目前是客户端重定向，评估是否改为构建期不生成。
 4. **回归门禁（可选）**：Lighthouse CI 或构建产物体积预算，超阈值告警。
 5. **文档同步**：每完成一阶段，更新 `README.md` 的依赖版本、Node 要求与「最后更新」日期。
@@ -129,6 +130,15 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-28 · P3-2 内容核对（所在地改为苏州，教育经历跳过）（分支 `chore/upgrade-p2`，`2676c63`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 作者确认 | 所在地：**苏州**；教育经历：作者指示**跳过**，保持现状不改（苏州百年职业学院 2025 - 至今、南京信息工程大学 2028 - 至今） |
+| 改动 | `src/pages/index.tsx` 首页 Hero 所在地文案 `保定` → `苏州`（仅 1 处）；`src/` 与配置中「保定」0 处残留 |
+| 构建 | lint 0 / typecheck 0；根路径构建通过：`build/index.html` 含「苏州」2 处（所在地 + 学校名）、「保定」0 处，资源断言 3/0（Sitemap `https://blog.guyzeus.top/sitemap.xml`）；`/Fblog/` 子路径构建通过：断言 0/3，「苏州」2 /「保定」0，Sitemap `https://guyzeus.github.io/Fblog/sitemap.xml`；已恢复根路径构建 |
+| 视觉回归 | 无头 Chrome 670×733 重采 `after-p3b-hl` 对比 P3-1 基线 `after-p3a-hl`（14 张）：仅 `home-light.png`（0.0595%，292 像素）与 `home-dark.png`（0.0629%，309 像素）变化，差异包围盒均为 `(323, 276, 352, 291)`（29×15 px，即「保定」→「苏州」两字区域，两主题 bbox 完全一致、无布局位移）；其余 12 张 **0.0000% 差异**；人工查看 `after-p3b-hl/home-light.png`：「苏州」+ 定位图标显示正常、排版无错位 |
 
 ### 2026-12-28 · P3-1 OG 图校验入 CI（分支 `chore/upgrade-p2`，`6e51801`，未推送）
 
