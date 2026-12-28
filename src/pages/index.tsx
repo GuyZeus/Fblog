@@ -20,7 +20,7 @@ import {
 } from '@site/src/components/icons';
 import styles from './index.module.css';
 
-/* ===== 首页数据（保留原 index.html / 侧边栏全部内容） ===== */
+/* ===== 首页内容：个人介绍、技术栈、正在做与联系信息 ===== */
 
 type FeaturedPost = {
   to: string;
@@ -31,12 +31,27 @@ type FeaturedPost = {
 };
 
 const skills = [
-  {label: '编程语言', tags: ['Java', 'JavaScript', 'HTML', 'CSS', 'SQL']},
+  {
+    label: '编程语言',
+    tags: ['Java', 'JavaScript', 'TypeScript', 'HTML', 'CSS', 'SQL'],
+  },
   {label: '后端', tags: ['Spring Boot', 'MyBatis', 'MySQL', 'Redis']},
-  {label: '前端', tags: ['HTML5', 'CSS3', 'JavaScript', 'Vue.js', 'Ajax']},
+  {
+    label: '前端',
+    tags: ['React', 'Docusaurus', 'Vue.js', 'HTML5', 'CSS3', 'JavaScript', 'Ajax'],
+  },
   {
     label: '运维 & 工具',
-    tags: ['Docker', '1Panel', 'OpenResty', 'Nginx', 'Git', 'Linux'],
+    tags: [
+      'Docker',
+      '1Panel',
+      'OpenResty',
+      'Nginx',
+      'Node.js',
+      'GitHub Actions',
+      'Git',
+      'Linux',
+    ],
   },
 ];
 
@@ -59,11 +74,11 @@ const doingIcons = {
 const doing: {icon: keyof typeof doingIcons; text: string}[] = [
   {
     icon: 'blog',
-    text: '运营个人博客 blog.guyzeus.top，基于 Docusaurus 构建，EdgeOne 与 GitHub Pages 双站点部署',
+    text: '运营个人博客 blog.guyzeus.top，基于 Docusaurus 3.10.2 + React 19 + TypeScript 构建，EdgeOne 与 GitHub Pages 双站点部署',
   },
   {
     icon: 'nav',
-    text: '运营 A-Nav 导航站 nav.guyzeus.top，纯 HTML 手写，无任何前端框架，依托 GitHub Pages 免费托管',
+    text: '运营 A-Nav 导航站 nav.guyzeus.top，Aurora Glass 极光玻璃主题，单文件静态 HTML、零运行时依赖，EdgeOne 主站 + GitHub Pages 镜像',
   },
   {icon: 'ops', text: '折腾服务器运维，1Panel / OpenResty 日常'},
 ];
