@@ -136,6 +136,17 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 
 ## 执行记录
 
+### 2026-12-28 · 遗留项清理 4：搜索页补 `<main>` 地标（分支 `chore/upgrade-p2`，`005a80a`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 问题 | `@easyops-cn/docusaurus-search-local` 0.55.3 的 `SearchPage` 直接在 `Layout` 内容容器中渲染，无 `<main>`，axe 报 2 项 moderate：`landmark-one-main`、`region` |
+| 改动 | 新增 `src/theme/Layout/index.tsx`（包装 `@theme-original/Layout`，未拷贝插件页面代码）：用 `useLocation` 与 `useBaseUrl('/search')`（统一去尾部斜杠）判断搜索页，仅搜索页把 children 包入 `<main>`；其余页面保持原样。选择改 `Layout` 包装层而非复制 vendor `SearchPage`，避免耦合插件内部相对路径导入与翻译模块 |
+| lint / typecheck | 0 错误 / 通过 |
+| 双 baseUrl 构建 | 根路径：81 文件 / 1.82 MiB（JS 925.76 KiB / CSS 149.07 KiB / 最大 chunk 549.67 KiB）；`build/search/index.html` 中 `<main>` 数 1，且 `<div class="container margin-vert--lg">` 位于 `<main>` 内；首页 `<main>` 数保持 1。子路径：81 文件 / 1.82 MiB（JS 926.71 KiB / CSS 149.07 KiB / 最大 chunk 550.18 KiB），资源断言 0/3，`build/search/index.html` 同样 `<main>` 数 1；已恢复根路径构建 |
+| 视觉回归 | `after-p0-search-hl` vs `after-p0-babel-hl`：14/14 张 0 像素差异（新增 `<main>` 不改变布局） |
+| axe 复测 | 6 页 × 明暗 12 组（`p0-search-axe.json`）：全部 0 violations（修复前搜索页明/暗各 2 项 moderate）；搜索页 probe：`mainCount: 1`、`h1Count: 1`、无重复 id |
+
 ### 2026-12-28 · 遗留项清理 3：0.5 `npm audit` CI 非阻断步骤（分支 `chore/upgrade-p2`，`6a69e2b`，未推送）
 
 | 项 | 结果 |
