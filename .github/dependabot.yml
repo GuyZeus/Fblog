@@ -3,6 +3,8 @@
 # - Docusaurus 套件（@docusaurus/*）必须同版本，归为一个 group 整体升级；
 # - @docusaurus/* 的 semver-major 不自动开 PR（Docusaurus 4 目前仅有 canary，无稳定版，
 #   主版本迁移等稳定后人工评估再手动升级）；
+# - TypeScript 的 semver-major 不自动开 PR（当前 typescript-eslint 8.x 的 peer 仅支持
+#   <6.1.0，TypeScript 7.x 按 UPGRADE-PLAN.md 暂缓，待工具链支持后人工评估）；
 # - 其余生产依赖、开发依赖分别成组，控制 PR 数量。
 version: 2
 updates:
@@ -29,6 +31,9 @@ updates:
           - "@docusaurus/*"
     ignore:
       - dependency-name: "@docusaurus/*"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "typescript"
         update-types:
           - "version-update:semver-major"
 
