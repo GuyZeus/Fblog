@@ -119,6 +119,7 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 2. **内容核对**：首页所在地（保定）、教育经历 `2028 - 至今` 等由作者确认后更新 `src/pages/index.tsx`。
    - **2026-12-28 已完成（教育经历跳过）**：`2676c63` 所在地按作者确认改为「苏州」；教育经历按要求跳过、保持现状；详见执行记录。
 3. **标签页策略**：`/blog/tags` 目前是客户端重定向，评估是否改为构建期不生成。
+   - **2026-12-28 评估完成，结论：维持现状（保留客户端重定向），不改为构建期不生成**；详见执行记录。
 4. **回归门禁（可选）**：Lighthouse CI 或构建产物体积预算，超阈值告警。
 5. **文档同步**：每完成一阶段，更新 `README.md` 的依赖版本、Node 要求与「最后更新」日期。
 
@@ -130,6 +131,18 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-28 · P3-3 标签页策略评估（`/blog/tags` 维持现状，仅文档，未推送）
+
+**结论：不改为构建期不生成，保留 P1-C 的客户端重定向（无代码改动）。**
+
+| 项 | 证据 / 结论 |
+|---|---|
+| 插件能力 | Docusaurus 3.10.2 的 `@docusaurus/plugin-content-blog/lib/options.js` 仅有 `tagsBasePath`（默认 `'tags'`）与 `blogTagsListComponent`（默认 `'@theme/BlogTagsListPage'`），无禁用标签总览路由的选项；`lib/routes.js` 的 `createTagsRoutes()` 在存在标签时总会创建 `tagsListRoute`（path = `blogTagsListPath` = `/blog/tags`） |
+| 强制不生成的代价 | 只能自定义 `postBuild` 删除 `build/blog/tags/index.html`（客户端路由仍留在 `.docusaurus/routes.js` 与 JS bundle 中、dev server 仍可访问，并非干净的「不生成」）；同时需把 `BlogTagsPostsPage` 的「查看全部标签」链接从 `tag.allTagsPath`（`/blog/tags`）改指 `/blog`；旧书签/外链直接访问 `/blog/tags` 会落到 404（GitHub Pages 不支持仓库内配置 301；EdgeOne 重定向需平台侧配置，不在仓库内） |
+| 现状与收益 | 当前仅 1 个 `build/blog/tags/index.html` 空壳，**3,339 B**，占根路径构建总产物体积 1,903,121 B（81 文件）的 **0.175%**；`build/sitemap.xml` 无 `/blog/tags`（0 命中，既有 ignorePatterns 已排除）；`build/search-index.json` 无 `/blog/tags`（0 命中）；全站精确指向 `/blog/tags` 的站内链接仅 5 个标签文章页各 1 个 `allTagsLink` |
+| 行为复核（无头 Chrome 159，根路径 `localhost:3000`） | JS 开启直接访问 `/blog/tags`：最终 URL `/blog`、title「博客 | GuyZeus's Blog」、`h1=1`（博客）、`main=1`；子路径点击 `allTagsLink` 跳 `/Fblog/blog/` 已在 P2-6 验证。禁用 JS（`Emulation.setScriptExecutionDisabled`）直接访问：停留在 `/blog/tags`，`body` 文本为空、`main=0`、`h1=0`、root HTML 长度 0（客户端重定向的已知局限，记录在案） |
+| 可选后续（未做） | 若未来在意无 JS / SEO 体验，可保留路由并让 `BlogTagsListPage` 在构建期输出静态兜底（`<meta http-equiv="refresh" content="0; url=/blog">` + `noindex` + 可点击 `/blog` 链接），或等 Docusaurus 官方提供关闭选项；本期按计划结论维持现状，无代码改动，无需构建/视觉回归 |
 
 ### 2026-12-28 · P3-2 内容核对（所在地改为苏州，教育经历跳过）（分支 `chore/upgrade-p2`，`2676c63`，未推送）
 
