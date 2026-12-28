@@ -136,6 +136,16 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 
 ## 执行记录
 
+### 2026-12-28 · 遗留项清理 1：删除 `babel.config.js`（分支 `chore/upgrade-p2`，`5fb5522`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 改动 | 删除根目录 `babel.config.js`（3 行）；SWC loader 已不使用 Babel，该文件为旧版遗留，无其他代码改动 |
+| 构建日志 | 删除后 `npm run build` 日志不再出现 `babel.config.js` 相关提示（P1-A 记录的「可删除」警告消失） |
+| lint / typecheck | 0 错误 / 通过 |
+| 双 baseUrl 构建 | 根路径：81 文件 / 1.81 MiB（JS 925.55 KiB / CSS 149.07 KiB / 最大 chunk 549.46 KiB），`index.html` 资源断言 3/0；子路径：81 文件 / 1.82 MiB（JS 926.50 KiB / CSS 149.07 KiB / 最大 chunk 549.97 KiB），断言 0/3，`robots.txt` 与 `sitemap.xml` 指向 `https://guyzeus.github.io/Fblog/` |
+| 视觉回归 | `after-p0-babel-hl` vs `after-p3d-hl`：14/14 张 0 像素差异 |
+
 ### 2026-12-28 · P3-5 README 文档同步（分支 `chore/upgrade-p2`，`42931d7`，未推送）
 
 | 项 | 结果 |
