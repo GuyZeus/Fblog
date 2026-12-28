@@ -123,6 +123,9 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 4. **回归门禁（可选）**：Lighthouse CI 或构建产物体积预算，超阈值告警。
    - **2026-12-28 已完成（选定构建产物体积预算，未引入 Lighthouse CI）**：`03b6aa5`；详见执行记录。
 5. **文档同步**：每完成一阶段，更新 `README.md` 的依赖版本、Node 要求与「最后更新」日期。
+   - **2026-12-28 已完成**：`42931d7`；详见执行记录。
+
+> **2026-12-28 P3 清单 1–5 全部处理完毕**：P3-1 OG 图校验、P3-2 所在地更新（教育经历跳过）、P3-3 标签页评估维持现状、P3-4 构建体积预算门禁、P3-5 README 同步均已完成并记录。
 
 ## 暂不建议现在做
 
@@ -132,6 +135,17 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-28 · P3-5 README 文档同步（分支 `chore/upgrade-p2`，`42931d7`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 改动 | 仅 `README.md`（+25 / -4 行），不参与站点构建，无运行时与样式变化；lint 0 / typecheck 0 |
+| 依赖版本 | 新增「技术栈与版本」表（以 `npm ls --depth=0` 实测为准）：Node.js `>= 20`（`.nvmrc` 22、CI 22.x）、Docusaurus 3.10.2（`core` / `preset-classic` / `faster` / 类型包同版本）、React / React DOM 19.3.1（`package.json` 声明 `^19.3.1`）、TypeScript 5.6.3、ESLint 10.17.0 / typescript-eslint 8.77.0、`@easyops-cn/docusaurus-search-local` 0.55.3、`@giscus/react` 3.1.0 / `@mdx-js/react` 3.1.1 / `prism-react-renderer` 2.4.1；补充 `future.v4` 已开启的 4 个 flag 与 `useCssCascadeLayers` 暂未开启的说明；首段补「（React 19.3.1）」 |
+| Node 要求 | 「本地开发」环境要求补充与 `package.json` `engines.node >=20.0`、`.nvmrc` 22、CI `22.x` 的对应关系 |
+| 结构 / 脚本同步 | 目录树新增 `scripts/check-build-budget.js` 与 `src/plugins/validateOgImages.js`；本地开发命令注明 `npm run build` 完成后自动执行 `postbuild` 体积预算检查，并补充预算阈值（总 2.5 MiB / JS 1.2 MiB / CSS 200 KiB / 单 JS chunk 700 KiB）与超限仅告警（GitHub Actions `::warning`）说明；分享图段落补充 `image` 本地路径必须存在于 `static/`（缺失构建失败，外链跳过校验） |
+| 日期 | 文末「最后更新」由 `2026-12-27` 改为 `2026-12-28` |
+| 验证 | 复核 README 关键行（React 19.3.1、Node.js >= 20、`check-build-budget.js`、`validateOgImages.js`、预算说明、最后更新 2026-12-28）均存在；文档改动不影响构建产物，沿用 P3-4 根路径构建与 14/14 张 0 差异视觉基线 |
 
 ### 2026-12-28 · P3-4 回归门禁：构建产物体积预算（分支 `chore/upgrade-p2`，`03b6aa5`，未推送）
 
