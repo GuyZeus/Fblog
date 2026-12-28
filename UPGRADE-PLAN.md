@@ -136,6 +136,19 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 
 ## 执行记录
 
+### 2026-12-28 · 遗留项清理 5：开启 `useCssCascadeLayers`（分支 `chore/upgrade-p2`，`cf2e570`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 根因定位 | P1-A 回退原因是 `postcss-preset-env` 按默认 browserslist `defaults`（含不支持原生 `@layer` / `light-dark()` 的旧目标）启用 `@csstools/postcss-cascade-layers`，把 `@layer` 降级为 `:not(#\#)` 特异性补丁（实测 1002 处），同时 `light-dark()` 被降级为 `--csstools-light-dark-toggle`，令未分层、低特异性的 `custom.css` 覆盖失效 |
+| 改动 | `package.json` 新增 `browserslist` 现代目标：Chrome / Edge ≥ 125、Firefox ≥ 127、Safari / iOS ≥ 17.5、and_chr ≥ 125、and_ff ≥ 127（对应 2026-12 的 Baseline Widely available；Rspack 目标解析器不支持 `baseline widely available` 关键字，故展开为显式版本范围；与站点已依赖的 `light-dark()` 支持范围一致）；`docusaurus.config.js` 开启 `future.v4.useCssCascadeLayers: true`，至此 `future.v4` 5 个 flag 全开 |
+| 缓存注意 | Rspack 持久缓存不把 `package.json` 的 `browserslist` 纳入版本依赖：修改后直接构建会复用旧 CSS（仍为降级形态），需清 `node_modules/.cache/rspack`；CI 缓存 key 已在 `b57b330` 纳入 `package.json` |
+| lint / typecheck | 0 错误 / 通过 |
+| CSS 产物 | 81 文件 / 1.79 MiB（改动前 1.82 MiB）；JS 926.49 KiB（+0.73 KiB，含 layers 声明客户端模块）/ CSS 118.89 KiB（-30.18 KiB，约 -20.2%）/ 最大 chunk 549.84 KiB；主 CSS 中 `@layer` 5 处、`:not(#\#)` 0 处、`--csstools-light-dark-toggle` 0 处、原生 `light-dark()` 22 处；`custom.css` 未分层位于所有 `@layer` 之后 |
+| 双 baseUrl 构建 | 根路径：81 文件 / 1.79 MiB（JS 926.49 KiB / CSS 118.89 KiB / 最大 chunk 549.84 KiB），断言 3/0；子路径：81 文件 / 1.79 MiB（JS 927.45 KiB / CSS 118.89 KiB / 最大 chunk 550.35 KiB），断言 0/3，子路径 CSS 同样含 `@layer` 且无 `:not(#\#)`，`search/index.html` 的 `<main>` 数 1；已恢复根路径构建 |
+| 视觉回归 | 默认动效 14/14 张 0 像素差异（`after-p0-cascade-hl` vs `after-p0-search-hl`）；响应式 16/16 张 0 像素差异（`after-p0-cascade-responsive` vs `after-p2j-responsive`） |
+| axe | 6 页 × 明暗 12 组（`p0-cascade-axe.json`）：0 violations |
+
 ### 2026-12-28 · 遗留项清理 4：搜索页补 `<main>` 地标（分支 `chore/upgrade-p2`，`005a80a`，未推送）
 
 | 项 | 结果 |
@@ -164,6 +177,7 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 | 放置位置 | 位于 `npm ci` 之后：`npm ci` 会先清空 `node_modules`，提前恢复会被删掉；步骤顺序 Checkout → Setup Node → Install dependencies → Cache Docusaurus persistent cache → Lint → Type check → Build website → Verify GitHub Pages base path → Upload Build Artifact |
 | 本地核对 | `js-yaml` 解析 workflow 通过；本地构建后 `node_modules/.cache/rspack` 目录存在（持久缓存实际写入路径） |
 | 验证限制 | 分支未推送，GitHub Actions 未实际运行；缓存命中/保存效果需首次 CI 运行确认。本次不改站点代码与产物，沿用根路径构建与 14/14 视觉基线 |
+| 补充 | `b57b330`：缓存 key 的 `hashFiles` 改为同时包含 `package.json` 与 `package-lock.json`（实测 Rspack 持久缓存不会因 `package.json` 的 `browserslist` 变化自动失效，避免 lock 未变时命中旧缓存）；`js-yaml` 解析通过 |
 
 ### 2026-12-28 · 遗留项清理 1：删除 `babel.config.js`（分支 `chore/upgrade-p2`，`5fb5522`，未推送）
 
