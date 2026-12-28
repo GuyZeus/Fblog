@@ -115,6 +115,7 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 ## 阶段 P3 · 工程化与内容（持续）
 
 1. **OG 图校验入 CI**：front matter 的 `image` 指向的文件必须存在于 `static/`，缺失即构建失败。
+   - **2026-12-28 已完成**：`6e51801`；详见执行记录。
 2. **内容核对**：首页所在地（保定）、教育经历 `2028 - 至今` 等由作者确认后更新 `src/pages/index.tsx`。
 3. **标签页策略**：`/blog/tags` 目前是客户端重定向，评估是否改为构建期不生成。
 4. **回归门禁（可选）**：Lighthouse CI 或构建产物体积预算，超阈值告警。
@@ -128,6 +129,17 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-28 · P3-1 OG 图校验入 CI（分支 `chore/upgrade-p2`，`6e51801`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 实现方式 | 新增本地 Docusaurus 插件 `src/plugins/validateOgImages.js`，在 `docusaurus.config.js` 的 `plugins` 中注册；`allContentLoaded` 阶段读取 blog 插件已解析的每篇文章 `metadata.frontMatter.image`，在打包前完成校验，失败即抛错中止构建。CI 无需新增 workflow 步骤：现有 `Build website`（`npm run build`）自动触发；本地 `npm run build` / `npm start` 同样生效 |
+| 校验规则 | ① 未声明 `image`：跳过（页面退回站点默认 `themeConfig.image`）；② 外部地址（`http://`、`https://`、协议相对 `//` 或其它 scheme）：跳过，构建期不联网校验；③ 本地路径（`/img/og/a-nav.jpg`，兼容省略前导 `/`、带 baseUrl 前缀及中文 URL 编码）：去掉 query/hash、解码后解析到 `static/` 内，必须是真实存在的文件；越出 `static/` 目录（如 `../`）或文件不存在均报错；④ `image` 为空字符串或非字符串也报错 |
+| 错误信息 | 聚合列出全部无效文章（一次列出所有问题），格式：`- blog/<文件>：image "<原值>" 对应的文件不存在 → 缺少 static/<路径>`，并提示可运行 `npm run og` 生成分享图 |
+| 负例验证 | 临时新增 `blog/2099-01-01-og-check-temp.md`（`image: /img/og/does-not-exist.jpg`）后执行 `npm run build`：退出码 **1**，日志出现 `[fblog-validate-og-images] 发现 1 篇博客的 front matter image 无效或文件不存在：` 与 `- blog/2099-01-01-og-check-temp.md：image "/img/og/does-not-exist.jpg" ... 缺少 static/img/og/does-not-exist.jpg`；验证后已删除临时文件（`git status` 无残留） |
+| 正例与构建 | 现有 3 篇文章校验通过；lint 0 / typecheck 0；根路径构建通过（`build/index.html` 根资源断言 3/0，Sitemap `https://blog.guyzeus.top/sitemap.xml`）；`/Fblog/` 子路径构建通过（断言 0/3，Sitemap `https://guyzeus.github.io/Fblog/sitemap.xml`）；已恢复根路径构建（断言 3/0） |
+| 视觉回归 | 无头 Chrome 670×733 重采 7 页 × 明暗 14 张 `after-p3a-hl` 对比 P2-6 基线 `after-p2h-hl`：**14/14 张 0.0000% 差异**（纯构建期校验，无运行时/样式改动） |
 
 ### 2026-12-28 · P2-7 性能小项评估 + P2 出口验收（分支 `chore/upgrade-p2`，无代码改动，仅文档，未推送）
 
