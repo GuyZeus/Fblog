@@ -121,6 +121,7 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 3. **标签页策略**：`/blog/tags` 目前是客户端重定向，评估是否改为构建期不生成。
    - **2026-12-28 评估完成，结论：维持现状（保留客户端重定向），不改为构建期不生成**；详见执行记录。
 4. **回归门禁（可选）**：Lighthouse CI 或构建产物体积预算，超阈值告警。
+   - **2026-12-28 已完成（选定构建产物体积预算，未引入 Lighthouse CI）**：`03b6aa5`；详见执行记录。
 5. **文档同步**：每完成一阶段，更新 `README.md` 的依赖版本、Node 要求与「最后更新」日期。
 
 ## 暂不建议现在做
@@ -131,6 +132,19 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-28 · P3-4 回归门禁：构建产物体积预算（分支 `chore/upgrade-p2`，`03b6aa5`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 方案选择 | 在「Lighthouse CI」与「构建产物体积预算」中选择后者：Lighthouse CI 需新增 `@lhci/cli` 依赖、在 CI 中起本地服务 + 拉 Chrome，耗时长且分数受运行环境影响易抖动/误报；体积预算零依赖、确定性高，直接守住 JS/CSS/总产物体积回归。未引入 Lighthouse CI |
+| 实现 | 新增 `scripts/check-build-budget.js`（CommonJS，导出 `checkBuildBudget` / `report` / `formatBytes` / `DEFAULT_BUDGETS`），由 `package.json` 的 npm 生命周期脚本 `"postbuild": "node scripts/check-build-budget.js"` 自动执行；`eslint.config.mjs` 将 `scripts/**/*.js` 纳入 Node/CommonJS 规则。CI 无需改 workflow：现有 `Build website` 步骤执行 `npm run build`，npm 在 `docusaurus build` 成功后自动运行 `postbuild` |
+| 预算阈值 | 以 P3-4 实施前根路径构建为基线（81 文件 / 总 1,903,121 B / JS 947,760 B（49 文件）/ CSS 152,650 B（1 文件）/ 最大 JS chunk `main.5e96562f.js` 562,644 B）：总产物 ≤ **2.50 MiB**（2,621,440 B，余量 +37.7%）；JS ≤ **1.20 MiB**（1,258,291 B，余量 +32.8%）；CSS ≤ **200 KiB**（204,800 B，余量 +34.2%）；单个 JS chunk ≤ **700 KiB**（716,800 B，余量 +27.4%）。超阈值**仅告警不阻断**（符合计划「超阈值告警」）：`console.warn` 打印各超限项与超出百分比，且在 `GITHUB_ACTIONS=true` 时额外输出 `::warning title=Build budget exceeded::…` 工作流注解；`build/` 缺失等异常才以退出码 1 报错 |
+| 偏差记录（实现调整） | 最初做成 `postBuild` 插件，实测发现 Docusaurus 用 `Promise.all` 并行执行各插件 `postBuild`，插件读取 `outDir` 时 blog feed（rss/atom/feed.json 共约 122 KB）与 `search-index.json` 尚未写出（统计仅 1.59 MiB，漏算约 0.22 MiB）；改为 npm `postbuild` 生命周期脚本（在 `docusaurus build` 完全结束后执行），统计到最终 81 个文件 1,903,121 B，数值与手工统计一致 |
+| 单测（正常） | `node scripts/check-build-budget.js`：`[fblog-build-budget] 产物体积（81 个文件）：总产物体积 1.81 MiB / 2.50 MiB；JS 总体积 925.55 KiB / 1.20 MiB；CSS 总体积 149.07 KiB / 200.00 KiB；单个 JS chunk 最大值 549.46 KiB / 700.00 KiB`，无警告，退出码 0 |
+| 单测（超限告警） | 传入极小预算（四项均 1000 B）并设 `GITHUB_ACTIONS=true` 调用 `report()`：四项全部告警，各输出 1 条 `[fblog-build-budget] … 超过预算 1000 B（+…%，仅告警不阻断构建）` 与 1 条 `::warning title=Build budget exceeded::…`，无异常退出（告警不阻断） |
+| 构建集成 | lint 0 / typecheck 0；根路径 `npm run build` 退出码 0，日志在 `[SUCCESS] Generated static files` 之后自动出现 `> fblog@1.0.0 postbuild` 与预算摘要（1.81 MiB / 925.55 KiB / 149.07 KiB / 549.46 KiB），资源断言 3/0（Sitemap `https://blog.guyzeus.top/sitemap.xml`）；`/Fblog/` 子路径构建通过（81 文件；总 1.82 MiB / JS 926.50 KiB / CSS 149.07 KiB / 最大 chunk 549.97 KiB），断言 0/3，Sitemap `https://guyzeus.github.io/Fblog/sitemap.xml`；已恢复根路径构建（断言 3/0） |
+| 视觉回归 | 无头 Chrome 670×733 重采 `after-p3d-hl` 对比 P3-2 基线 `after-p3b-hl`（14 张）：**14/14 张 0.0000% 差异** |
 
 ### 2026-12-28 · P3-3 标签页策略评估（`/blog/tags` 维持现状，仅文档，未推送）
 
