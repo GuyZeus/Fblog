@@ -95,6 +95,7 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
    - **2026-12-27 已完成**：`a096ec9`；详见执行记录。
 4. **容器查询**：`PostCard/styles.module.css`、`RelatedPosts/styles.module.css` 的 576px / 640px 断点改为 `@container`，父级补 `container-type: inline-size`。
    - 验收：卡片放进窄栏 / 宽栏各截图一次。
+   - **2026-12-28 已完成**：`f0f5ec5`；详见执行记录。
 5. **视图过渡（可选）**：列表卡片 → 文章页共享元素过渡；需包裹 `document.startViewTransition`、处理焦点归位、`prefers-reduced-motion` 降级；不支持时直接更新 DOM。
    - 验收：不支持的浏览器下行为不变。
 6. **无障碍修正**：
@@ -122,6 +123,26 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-28 · P2-4 容器查询（分支 `chore/upgrade-p2`，`f0f5ec5`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 改动范围 | `src/components/PostList/styles.module.css`：`.list > li { container-type: inline-size }`（容器 = 每个列表项，宽度即卡片宽度）；`src/components/PostCard/styles.module.css`：`@media (max-width: 576px)` → `@container (max-width: 576px)`；`src/components/RelatedPosts/index.tsx`：`<section>` 外包一层 `<div className={styles.container}>`（`<section aria-labelledby="related-posts-title">` 语义与 id 不变）；`src/components/RelatedPosts/styles.module.css`：新增 `.container { container-type: inline-size }`，原 `@media (max-width: 640px)` 块整体改为 `@container (max-width: 600px)`（含 `.wrap` 间距、`.grid` 单列、`.card` 内边距） |
+| 阈值换算 | PostCard 沿用 576px 作为容器阈值（列表项 ≤576 紧凑，约视口 ≤623；改前为视口 ≤576）。RelatedPosts 旧断点 640px 视口对应文章列宽 640 − 15（滚动条）− 32（主列左右内边距）= 593px，容器阈值取整 600px（约视口 647px），保证 670px 视口仍为两列（容器 623px > 600px）。670px 视口实测：`/blog` 列表项 623px、文章页 RelatedPosts 容器 623px |
+| 编译产物 | `styles.*.css` 152.1 KB（+92 B）：`@container` 2 处（`(width<=576px)` → `.card_YBTB/.title_RyP4`；`(width<=600px)` → `.wrap_t8Fx/.grid_Pizh/.card_z9lP`），`container-type:inline-size` 2 处；原 576/640 媒体查询中已无 PostCard / RelatedPosts 规则（其余属于 vendor 或其他组件） |
+| 视口扫描（无头 Chrome，/blog） | 360→容器 313、576→529、600→553、620→573：紧凑（内边距 17.6/16.8px、圆角 14px、标题 18.4px）；640→593、670→623、900→853：常规（22.4/24px、16px、20.48px） |
+| 视口扫描（无头 Chrome，/blog/a-nav） | 360→313、600→553、640→593：单列紧凑（gap 13.6px、卡片上内边距 15.2px、wrap margin-top 32 / padding-top 20）；650→603、670→623、900→853：两列常规（gap 16px、16.8px、40/24） |
+| 阈值边界（固定 900px 视口，人为改容器宽度） | 列表项 577px → 常规、576px → 紧凑；RelatedPosts 容器 601px → 两列、600px → 单列。900px 视口下把列表压到 420px、RelatedPosts 压到 480px 即切换为紧凑卡片 / 单列，证明排版只跟容器宽度走 |
+| 验收截图（窄栏 / 宽栏） | 同 900px 视口：宽栏（容器 853）卡片常规、两列；窄栏（容器 420 / 480）卡片紧凑、单列，截图存于 `after-p2f-responsive/`（`blog-900-narrow420.png`、`post-900-wide.png`、`post-900-narrow480.png` 及视口扫描图） |
+| 视觉回归（670×733） | 内置浏览器 14 组快照 `after-p2f` 对比 P1-C 基线 `after-p1c2`：**计算样式 0 差异**。本轮内置浏览器把过渡动画冻结在 `currentTime=0`（`getAnimations()` 为 `running:0`，暗色快照颜色停在过渡起点），采集脚本改为 `document.getAnimations().forEach(a => a.finish())` 后恢复正常；且该会话文字光栅化与上一轮不同（像素差 1.8%–9%，差异掩码为全页文字描边 + 指针光斑）。故像素对比改用确定性无头 Chrome：当前构建 `after-p2f-hl` vs P2-3 旧构建 `after-p2e-default-hl` **14/14 张 0 像素差异**（670×733、7 页 × 明暗） |
+| 构建 | lint 0 / typecheck 0；根路径与 `/Fblog/` 子路径构建均通过防呆校验（3/0 与 0/3），`robots.txt` Sitemap 随 baseUrl，子路径 CSS 同样 2 个 `@container` / 2 处 `container-type` |
+
+说明：
+
+- 为让 `@container` 能查询到 `RelatedPosts` 区块自身（`.wrap` 的上下间距与 `.grid` 列数，容器不能查询自身），在 `<section>` 外增加一层仅承载 `container-type` 的 `<div>`。
+- 容器查询为 Baseline Widely available（Chrome/Edge 105+、Safari 16+、Firefox 110+），未写媒体查询降级：不支持 `@container` 的旧浏览器自然落回常规两列 / 常规内边距排版。
+- 与旧行为的小差异（属容器查询本意）：PostCard 紧凑态从「视口 ≤576」变为「列表项 ≤576」（约视口 ≤623 起生效）；RelatedPosts 单列从「视口 ≤640」变为「容器 ≤600」（约视口 ≤647 起生效，原为 640）。
 
 ### 2026-12-27 · P2-3 动效降级重写：默认静态 + no-preference（分支 `chore/upgrade-p2`，`a096ec9`，未推送）
 
