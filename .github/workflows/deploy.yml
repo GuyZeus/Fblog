@@ -25,10 +25,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # 与仓库根目录 .nvmrc 保持一致（@docusaurus/core 3.10 要求 Node >= 20）
           node-version: 22.x
@@ -45,7 +45,7 @@ jobs:
       # 缓存 Docusaurus Faster（Rspack）持久编译缓存，跨 CI 构建复用。
       # key 同时纳入 package.json（含 browserslist），避免配置变更但 lock 未变时命中旧缓存。
       - name: Cache Docusaurus persistent cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: node_modules/.cache
           key: ${{ runner.os }}-docusaurus-cache-${{ hashFiles('package.json', 'package-lock.json') }}
@@ -81,7 +81,7 @@ jobs:
 
       - name: Upload Build Artifact
         if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: build
 
@@ -99,4 +99,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
