@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  # PR 仅跑构建校验，跳过制品上传与部署
+  pull_request:
   # 允许在 Actions 标签页手动触发
   workflow_dispatch:
 
@@ -12,9 +14,9 @@ permissions:
   pages: write
   id-token: write
 
-# 同一时间只允许一个部署
+# 同一时间只允许一个部署；PR 各自独立并发组，避免互相取消或影响主分支部署
 concurrency:
-  group: pages
+  group: "${{ github.event_name == 'pull_request' && github.ref || 'pages' }}"
   cancel-in-progress: true
 
 jobs:
@@ -78,12 +80,14 @@ jobs:
           grep -qE '(href|src)=.{0,1}/Fblog/assets/' build/index.html
 
       - name: Upload Build Artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: build
 
   deploy:
     name: Deploy to GitHub Pages
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
