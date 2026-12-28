@@ -65,6 +65,9 @@
   font-weight: 700;
   line-height: 1.45;
   letter-spacing: -0.01em;
+  /* 视图过渡共享元素（post-title）：宽度随文字收缩，避免标题快照在形变时被横向拉伸；
+     文字左对齐，收窄盒宽不改变观感 */
+  width: fit-content;
 }
 
 .titleLink {

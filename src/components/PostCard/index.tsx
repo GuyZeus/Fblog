@@ -1,8 +1,9 @@
 import Link from '@docusaurus/Link';
 import {translate} from '@docusaurus/Translate';
 import {usePluralForm} from '@docusaurus/theme-common';
-import type {ReactNode} from 'react';
+import {useRef, type ReactNode} from 'react';
 import {useDateTimeFormat} from '@site/src/utils/useDateTimeFormat';
+import {usePostTitleTransition} from '@site/src/utils/usePostTitleTransition';
 import {
   ArrowRightIcon,
   CalendarIcon,
@@ -84,6 +85,9 @@ export default function PostCard({
   });
   const readingTimePlural = useReadingTimePlural();
   const formattedDate = dateTimeFormat.format(new Date(date));
+  // 标题作为「卡片 → 文章页」视图过渡的共享元素来源（见 usePostTitleTransition）
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const handleTitleClick = usePostTitleTransition(titleRef, permalink);
 
   return (
     <article className={styles.card}>
@@ -100,8 +104,11 @@ export default function PostCard({
         )}
       </div>
 
-      <h2 className={styles.title}>
-        <Link className={styles.titleLink} to={permalink}>
+      <h2 className={styles.title} ref={titleRef}>
+        <Link
+          className={styles.titleLink}
+          to={permalink}
+          onClick={handleTitleClick}>
           {title}
         </Link>
       </h2>

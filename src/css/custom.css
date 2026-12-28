@@ -935,3 +935,32 @@ html[class*='docusaurus-search-local'] section > article mark {
     transform: translateY(-2px);
   }
 }
+
+/* ===== 视图过渡（渐进增强）：列表卡片标题 → 文章页标题 =====
+   仅当浏览器支持 View Transitions 且系统未要求「减少动效」时，JS
+   （src/utils/usePostTitleTransition.ts）才会调用 document.startViewTransition；
+   不支持时直接执行普通 SPA 跳转、不产生过渡，以下规则不会生效。
+   - 共享元素名 post-title：文章页 h1[data-post-title] 常驻挂载（见 BlogPostItem/Header/Title），
+     被点击的列表卡片标题在点击时临时挂载，过渡结束后移除；
+   - 文本快照保持等比缩放（object-fit: contain），不随形变盒拉伸字形；
+   - 两侧标题元素都设了 width: fit-content（PostCard / Title 的 .title），快照贴合成文字盒。 */
+h1[data-post-title] {
+  view-transition-name: post-title;
+}
+
+::view-transition-old(post-title),
+::view-transition-new(post-title) {
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
+}
+
+/* 减少动效兜底：开启「减少动效」时取消全部视图过渡伪元素动画
+   （JS 侧已跳过 startViewTransition，这里再拦截一次，防止偏好切换或其它触发路径） */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
