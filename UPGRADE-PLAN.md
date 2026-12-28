@@ -106,8 +106,11 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
    - 键盘走查 + axe（首页、列表、文章、归档、搜索）。
    - **2026-12-28 已完成**：`5e63132`（原计划「去掉与 `Layout` 重复的 `<main>`」经核实不成立，保留 `<main>`；详见执行记录）。
 7. **性能小项**：首页 LCP 元素加 `fetchpriority="high"`；长列表评估 `content-visibility: auto`；`static/img/og/*.jpg` 与正文图评估转 WebP（保留 JPEG 兜底以兼容 og:image）。
+   - **2026-12-28 评估完成（无需代码改动）**：实测首页/全站 LCP 均为文本元素而非图片（全站唯一 `<img>` 是 32×32 导航 logo），`fetchpriority="high"` 不适用；列表最多 10 条，不满足启用 `content-visibility: auto` 的体量，不启用；博客/文档无正文图，4 张 OG 图仅出现在 `og:image` / `twitter:image` 元标签且页面加载零 `.jpg` 请求，保持 JPEG 不转 WebP；详见执行记录。
 
 **出口标准**：明暗 + 减少动效 + 窄屏三套截图无回归；axe 无新增严重项。
+
+> **2026-12-28 P2 阶段完成**：P2-1 ~ P2-7 全部完成，出口标准三套截图（14 + 14 + 16 张）均 0 像素差异，axe 无 serious / critical；详见执行记录。
 
 ## 阶段 P3 · 工程化与内容（持续）
 
@@ -125,6 +128,26 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-28 · P2-7 性能小项评估 + P2 出口验收（分支 `chore/upgrade-p2`，无代码改动，仅文档，未推送）
+
+**结论：P2-7 三项经实测评估均不实施，无代码改动；P2 出口标准验收通过。**
+
+| 子项 | 实测证据 | 决策 |
+|---|---|---|
+| 首页 LCP 元素加 `fetchpriority="high"` | 无头 Chrome 159（CDP）+ `PerformanceObserver('largest-contentful-paint', {buffered:true})`，本地 `build/` 预览（P2-6 最终构建）、每次清缓存，桌面 1280×800 / 移动 390×844 两套视口、6 页：**所有页面 LCP 均为文本节点**——首页 `<p class="bio_*">`（桌面 29743 px²，三次复测 172 / 44 / 48 ms；移动 28002 px² / 40 ms）、`/blog` 与标签页 `<p class="excerpt_*">`（55836 / 49266 px²）、文章页 `<h1>`（桌面，58873 px²）或正文 `<p>`（移动，48928 px²）、归档 `<span class="itemTitle_*">`（7119 px²）、搜索 `<p class="searchResultItemSummary_*">`（32923 / 26918 px²）。模拟慢速 4G（RTT 150 ms、下行 1.6 Mbps）+ 4× CPU：首页 LCP = FCP = 1924 ms（桌面）/ 2204 ms（移动），仍为简介 `<p>`。全站唯一 `<img>` 为导航栏 32×32 的 `/img/favicon.svg`（浅/深主题各 1 个副本，非 LCP），无 `<picture>`、无 CSS `background-image: url()`（6 页均为 0） | **不适用，不改代码**：`fetchpriority` 作用于 `<img>` / 图片预加载，文本 LCP 无法用其提速；给非 LCP 的 32×32 logo 加 `high` 只会稀释优先级（Modern Web Guidance 要求只用于 LCP 图片）。LCP = FCP 说明首屏耗时由阻塞 CSS（单文件 `styles.*.css` 约 153 KB）与本地/网络 HTML 响应决定，属另一类优化（CSS 拆分/内联）暂不在本阶段范围 |
+| 长列表 `content-visibility: auto` | 各列表实际条目数：`/blog` 3 张卡片、`/blog/archive` 3 条、`/blog/tags/docusaurus` 1 条、搜索页最多 10 条；页面总高度 800–3637 px；`CSS.supports('content-visibility','auto')` 为 true。Modern Web Guidance 明确建议**不要**在小型、简单页面启用（收益可忽略，且有布局跳动、页内查找与顺序键盘可达性风险），启用时必须配对 `contain-intrinsic-size` 并在首屏以下 | **评估后暂不启用**：现有数据量不满足收益门槛。后续若文章增长到单页 >20–30 张卡片或页面远超 2–3 屏，再对首屏以下的列表项逐项启用 `content-visibility: auto` + `contain-intrinsic-size: auto <估算高度>`，并复跑键盘 Tab 与页内查找验证 |
+| `static/img/og/*.jpg` 与正文图转 WebP | ① 正文图：`blog/*.md`（3 篇）与 `docs/intro.md` 共 4 个 Markdown 文件，`![...](`/`<img>` 计数均为 0；构建产物全部 15 个 HTML 中 `<img>` 仅导航 logo `favicon.svg`（每页 2 个主题副本），无正文图可转。② OG 图：`static/img` 下 4 张 JPEG 均为 1200×630、渐进式压缩（`scripts/generate-og.py` 以 `optimize=True, progressive=True` 输出）：`og-image.jpg` 83,060 B、`og/a-nav.jpg` 78,393 B、`og/Github-doc.jpg` 70,412 B、`og/github-pages-blog-online.jpg` 63,475 B，合计 295,340 B。构建 HTML 中它们**只出现于** `<meta property="og:image">` 与 `<meta name="twitter:image">`（文章页用各自 `/img/og/<slug>.jpg`，其余页用默认 `og-image.jpg`），无 `<img>`、无 `<link rel=preload>`；实测 6 页资源时序（resource timing）**均无 .jpg 请求**（仅有 css / js / svg / png 图标 / webmanifest） | **保持 JPEG，不转 WebP**：OG 图不在访客页面加载路径中，转 WebP 对 LCP/流量零收益，且部分社交平台/IM 抓取器（微信、X 等）对 `og:image` 的 WebP 支持不如 JPEG 稳定，保留 JPEG 兜底即保持当前 JPEG 现状。`scripts/generate-og.py` 不改。后续若新增正文图，按 `<picture>`（AVIF/WebP → JPEG 兜底）+ 显式 `width`/`height` + 首屏以下 `loading="lazy"` 实施 |
+
+**P2 出口验收（当前构建，P2-6 `5e63132` 之后无代码改动）**
+
+| 口径 | 结果 |
+|---|---|
+| 明暗（默认动效） | `after-p2h-hl` vs P2-5 基线 `after-p2g-hl`（`p2e-verify.mjs default`，670×733，7 页 × 明暗 14 张）：**14/14 张 0.0000% 差异** |
+| 减少动效 | 重跑 `p2e-verify.mjs reduce` 得 `after-p2j-reduce`，环境读数 `reduce=true / noPref=false / scroll-behavior=auto`；对比 P2-3 基线 `after-p2e-reduce`：**14/14 张 0.0000% 差异**（`p2j-reduce.json`） |
+| 窄屏 / 容器响应 | 重跑 `p2f-verify.mjs` 得 `after-p2j-responsive`（视口 360–900 与 900 视口下容器注入，共 16 张），对比 P2-4 基线 `after-p2f-responsive`：**16/16 张 0.0000% 差异**（`p2j-responsive.json`）；读数复现：blog 360→卡片 313 / `padding-top` 17.6px，640 起 22.4px；注入容器 576→17.6px、577→22.4px；post 相关文章 650 起双列（650: 2×303.5px），640 单列 593px；注入容器 601→双列、600→单列 |
+| axe | 沿用 P2-6 当前构建扫描（`p2h-axe.json`，6 页 × 明暗）：**无 serious / critical**；仅搜索页 2 项 moderate 来自 vendor 搜索插件（`landmark-one-main`、`region`），无新增严重项 |
+| 构建 / 静态检查 | 自 P2-6 代码提交 `5e63132` 后无代码改动；P2-6 已通过 lint 0 / typecheck 0 与根路径、`/Fblog/` 子路径双构建防呆（3/0 与 0/3）；本次仅修改 `UPGRADE-PLAN.md` |
 
 ### 2026-12-28 · P2-6 无障碍修正 + 键盘走查 + axe（分支 `chore/upgrade-p2`，`5e63132`，未推送）
 
