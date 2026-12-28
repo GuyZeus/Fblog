@@ -37,5 +37,14 @@
   },
   "engines": {
     "node": ">=20.0"
-  }
+  },
+  "browserslist": [
+    "chrome >= 125",
+    "edge >= 125",
+    "firefox >= 127",
+    "safari >= 17.5",
+    "ios_saf >= 17.5",
+    "and_chr >= 125",
+    "and_ff >= 127"
+  ]
 }

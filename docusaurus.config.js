@@ -90,6 +90,10 @@ const config = {
       // 启用 Docusaurus Faster（v4 默认行为）：Rspack 打包 + SWC + Lightning CSS 等。
       // 需依赖 @docusaurus/faster（已与套件同版本 3.10.2 固定安装）。
       fasterByDefault: true,
+      // CSS 原生级联层（v4 默认行为）：Infima / 主题样式放入 @layer，custom.css 保持未分层优先级。
+      // 需配合 package.json 的现代 browserslist 目标，否则 postcss-preset-env 会把 @layer
+      // 降级为 :not(#\#) 特异性补丁，令 custom.css 覆盖失效。
+      useCssCascadeLayers: true,
     },
   },
 
