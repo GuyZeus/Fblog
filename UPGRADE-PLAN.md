@@ -136,6 +136,17 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 
 ## 执行记录
 
+### 2026-12-28 · CI 推送与 PR 校验（分支 `chore/upgrade-p2`，`5b86056`，PR #6）
+
+| 项 | 结果 |
+|---|---|
+| 分支与 PR | 已推送 `chore/upgrade-p2` 并创建 PR [#6](https://github.com/GuyZeus/Fblog/pull/6)（目标 `main`，50 个提交，35 files，+3265 / -1021） |
+| 工作流调整 | `.github/workflows/deploy.yml` 增加 `pull_request` 触发（任意目标分支）；PR 仅运行构建校验步骤，`Upload Build Artifact` 与 `deploy` job 以 `if: github.event_name != 'pull_request'` 跳过；并发组 PR 使用 `github.ref`，其余（`push main` / `workflow_dispatch`）保持 `pages` 不变，避免 PR 运行取消或干扰主分支部署 |
+| 首次运行（`52271572629`） | [`pull_request` run](https://github.com/GuyZeus/Fblog/actions/runs/52271572629)：`Build Website` success，`Deploy to GitHub Pages` skipped；lint / typecheck 通过；子路径构建成功，postbuild 预算输出 81 文件 / 1.79 MiB（JS 927.47 KiB / CSS 118.89 KiB / 最大 chunk 550.33 KiB） |
+| 缓存首次保存 | 缓存步骤输出 `Cache not found for input keys: Linux-docusaurus-cache-94d656d4…, Linux-docusaurus-cache-`；job 结束后的 Post 步骤 `Cache saved with key: Linux-docusaurus-cache-94d656d44b4fc2692d1e9011b9919d16d188e71812063168415262b20b144f7d`（2,644,759 B，`refs/pull/6/merge`） |
+| `npm audit` 告警 | 审计步骤输出 46 vulnerabilities（10 moderate / 19 high / 17 critical）并生成 `##[warning] npm audit --omit=dev 返回非零…` 注解，步骤退出码 0，后续步骤继续执行 |
+| 待办 | 第二次 PR 运行核对缓存 exact key 命中与 warning 注解在 PR 检查页可见 |
+
 ### 2026-12-28 · 遗留项清理 5：开启 `useCssCascadeLayers`（分支 `chore/upgrade-p2`，`cf2e570`，未推送）
 
 | 项 | 结果 |
