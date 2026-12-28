@@ -57,7 +57,6 @@
   border-color: var(--gz-pill-border);
   background: var(--gz-pill-bg);
   color: var(--gz-accent-text);
-  transform: translateX(-2px);
   text-decoration: none;
 }
 
@@ -67,17 +66,9 @@
   flex-shrink: 0;
 }
 
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
+/* 位移类动效默认关闭，仅在系统未要求「减少动效」时启用（颜色 / 背景过渡仍保留） */
+@media (prefers-reduced-motion: no-preference) {
   .allTagsLink:hover {
-    transform: none;
+    transform: translateX(-2px);
   }
 }

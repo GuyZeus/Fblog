@@ -5,15 +5,15 @@ import {
   PageMetadata,
   ThemeClassNames,
 } from '@docusaurus/theme-common';
-import {useBlogTagsPostsPageTitle} from '@docusaurus/theme-common/internal';
 import BlogLayout from '@theme/BlogLayout';
 import BlogListPaginator from '@theme/BlogListPaginator';
 import Unlisted from '@theme/ContentVisibility/Unlisted';
 import SearchMetadata from '@theme/SearchMetadata';
 import type {Props} from '@theme/BlogTagsPostsPage';
 import type {ReactNode} from 'react';
-import PostCard, {getPostExcerpt} from '@site/src/components/PostCard';
+import PostList from '@site/src/components/PostList';
 import {ArrowLeftIcon} from '@site/src/components/icons';
+import {useBlogTagsPostsPageTitle} from '@site/src/utils/blogTranslations';
 import styles from './styles.module.css';
 
 function BlogTagsPostsPageMetadata({tag}: Pick<Props, 'tag'>): ReactNode {
@@ -43,7 +43,7 @@ function BlogTagsPostsPageContent({
         {tag.description && (
           <p className={styles.description}>{tag.description}</p>
         )}
-        <Link className={styles.allTagsLink} href={tag.allTagsPath}>
+        <Link className={styles.allTagsLink} to={tag.allTagsPath}>
           <ArrowLeftIcon className={styles.allTagsIcon} />
           <Translate
             id="theme.tags.tagsPageLink"
@@ -53,23 +53,7 @@ function BlogTagsPostsPageContent({
         </Link>
       </header>
 
-      <ul className={styles.list}>
-        {items.map(({content}) => {
-          const postMetadata = content.metadata;
-          return (
-            <li key={postMetadata.permalink}>
-              <PostCard
-                title={postMetadata.title}
-                permalink={postMetadata.permalink}
-                date={postMetadata.date}
-                description={getPostExcerpt(postMetadata)}
-                readingTime={postMetadata.readingTime}
-                tags={postMetadata.tags}
-              />
-            </li>
-          );
-        })}
-      </ul>
+      <PostList items={items} />
 
       <BlogListPaginator metadata={listMetadata} />
     </BlogLayout>

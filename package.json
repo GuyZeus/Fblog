@@ -6,6 +6,7 @@
     "docusaurus": "docusaurus",
     "start": "docusaurus start",
     "build": "docusaurus build",
+    "postbuild": "node scripts/check-build-budget.js",
     "swizzle": "docusaurus swizzle",
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",
@@ -16,13 +17,14 @@
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",
+    "@docusaurus/faster": "3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
     "@easyops-cn/docusaurus-search-local": "^0.55.3",
     "@giscus/react": "^3.1.0",
     "@mdx-js/react": "^3.0.0",
     "prism-react-renderer": "^2.3.0",
-    "react": "^18.0.0",
-    "react-dom": "^18.0.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.10.2",
@@ -34,6 +36,15 @@
     "typescript-eslint": "^8.75.0"
   },
   "engines": {
-    "node": ">=18.0"
-  }
+    "node": ">=20.0"
+  },
+  "browserslist": [
+    "chrome >= 125",
+    "edge >= 125",
+    "firefox >= 127",
+    "safari >= 17.5",
+    "ios_saf >= 17.5",
+    "and_chr >= 125",
+    "and_ff >= 127"
+  ]
 }

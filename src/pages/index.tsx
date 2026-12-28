@@ -171,7 +171,7 @@ export default function Home(): JSX.Element {
           </h1>
           <div className={styles.location}>
             <PinIcon className={styles.locationIcon} />
-            保定
+            苏州
           </div>
           <p className={styles.bio}>
             一个软件技术专业的在读学生，也是个爱折腾的技术博主。喜欢用代码解决问题，也喜欢把踩过的坑写出来分享给别人。

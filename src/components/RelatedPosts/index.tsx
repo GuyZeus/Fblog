@@ -35,31 +35,33 @@ export default function RelatedPosts({permalink}: Props): JSX.Element | null {
   }
 
   return (
-    <section className={styles.wrap} aria-labelledby="related-posts-title">
-      <h2 className={styles.title} id="related-posts-title">
-        相关文章
-      </h2>
-      <ul className={styles.grid}>
-        {posts.map((post) => (
-          <li key={post.to}>
-            <article className={styles.card}>
-              <div className={styles.date}>{post.date}</div>
-              <Link className={styles.cardTitle} to={post.to}>
-                {post.title}
-              </Link>
-              {post.tags.length > 0 && (
-                <div className={styles.tags}>
-                  {post.tags.map((tag) => (
-                    <span className={styles.tag} key={tag}>
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </article>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div className={styles.container}>
+      <section className={styles.wrap} aria-labelledby="related-posts-title">
+        <h2 className={styles.title} id="related-posts-title">
+          相关文章
+        </h2>
+        <ul className={styles.grid}>
+          {posts.map((post) => (
+            <li key={post.to}>
+              <article className={styles.card}>
+                <div className={styles.date}>{post.date}</div>
+                <Link className={styles.cardTitle} to={post.to}>
+                  {post.title}
+                </Link>
+                {post.tags.length > 0 && (
+                  <div className={styles.tags}>
+                    {post.tags.map((tag) => (
+                      <span className={styles.tag} key={tag}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </article>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }

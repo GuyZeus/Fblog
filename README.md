@@ -1,10 +1,27 @@
 # Fblog
 
-GuyZeus 的个人博客源码，基于 **Docusaurus 3.10.2** 构建，同一套源码同时发布两个站点：
+GuyZeus 的个人博客源码，基于 **Docusaurus 3.10.2**（React 19.3.1）构建，同一套源码同时发布两个站点：
 
 - **主站（EdgeOne）**：<https://blog.guyzeus.top>，根路径部署，默认配置即可，不需要任何额外设置；
 - **GitHub Pages 子路径站点**：<https://guyzeus.github.io/Fblog/>，由 GitHub Actions 在构建时注入
   `FBLOG_SITE_URL` / `FBLOG_SITE_BASE_URL` 生成，完全独立可用（资源、链接、站点地图、robots.txt、搜索索引均带 `/Fblog/` 前缀）。
+
+## 技术栈与版本
+
+当前锁定安装版本（`npm ls --depth=0`）：
+
+| 依赖 | 版本 | 说明 |
+| --- | --- | --- |
+| Node.js | `>= 20`（`.nvmrc` 为 `22`，CI 使用 `22.x`） | `package.json` 的 `engines.node` 为 `>=20.0`；本地建议用 `.nvmrc` 指定的 Node 22 |
+| Docusaurus | 3.10.2 | `@docusaurus/core` / `preset-classic` / `faster` / 类型包统一锁定同版本 |
+| React / React DOM | 19.3.1 | 已从 React 18 升级；`package.json` 声明 `^19.3.1` |
+| TypeScript | 5.6.3 | `npm run typecheck` |
+| ESLint / typescript-eslint | 10.17.0 / 8.77.0 | `npm run lint` |
+| `@easyops-cn/docusaurus-search-local` | 0.55.3 | 本地静态全文搜索 |
+| `@giscus/react` / `@mdx-js/react` / `prism-react-renderer` | 3.1.0 / 3.1.1 / 2.4.1 | 评论 / MDX / 代码高亮 |
+| 浏览器目标 | Chrome / Edge ≥ 125、Firefox ≥ 127、Safari / iOS ≥ 17.5 | `package.json` 的 `browserslist`；对齐 2026-12 的 Baseline Widely available，与站点使用的 `light-dark()`、`@layer` 支持范围一致 |
+
+构建已启用 Docusaurus v4 前置配置：`future.v4` 已开启全部 5 个 flag：`removeLegacyPostBuildHeadAttribute`、`mdx1CompatDisabledByDefault`、`siteStorageNamespacing`、`fasterByDefault`、`useCssCascadeLayers`。其中 `useCssCascadeLayers` 依赖 `package.json` 的现代 `browserslist` 目标（否则 `postcss-preset-env` 会把 `@layer` 降级为 `:not(#\#)` 特异性补丁，导致 `custom.css` 覆盖失效）；若未来需要支持更旧浏览器，需同步评估自定义样式覆盖方式。
 
 ## 目录结构
 
@@ -13,6 +30,7 @@ Fblog/
 ├── .github/workflows/deploy.yml   # GitHub Actions 自动部署
 ├── blog/                          # 博客文章（Markdown）
 ├── docs/                          # 占位目录，仅用于支撑站内搜索
+├── scripts/check-build-budget.js  # 构建产物体积预算检查（npm run build 后由 postbuild 自动执行，超阈值告警）
 ├── scripts/generate-og.py         # 生成文章社交分享图（本地运行，产物提交到 static/img/og/）
 ├── src/
 │   ├── css/custom.css             # 全站样式覆盖
@@ -20,6 +38,7 @@ Fblog/
 │   ├── plugins/featuredPosts.js   # 首页精选文章数据源
 │   ├── plugins/relatedPosts.js    # 文章页「相关文章」数据源（按共享标签计算）
 │   ├── plugins/robots.js          # 构建期生成 robots.txt（Sitemap 地址随站点 url / baseUrl 变化）
+│   ├── plugins/validateOgImages.js # 构建期校验 front matter 的 image 是否存在于 static/，缺失即构建失败
 │   ├── components/RelatedPosts/   # 文章页「相关文章」区块组件
 │   ├── theme/                     # swizzle 出来的主题组件
 ├── static/                        # 静态资源（文章分享图 static/img/og/、图标、site.webmanifest 等；无 CNAME、无 robots.txt）
@@ -29,15 +48,19 @@ Fblog/
 
 ## 本地开发
 
+> 环境要求：Node.js >= 20（`package.json` 的 `engines.node` 为 `>=20.0`，`@docusaurus/core` 3.10 的最低要求）。推荐使用仓库根目录 `.nvmrc` 指定的版本（22），CI 使用 `22.x` 与之一致。
+
 ```bash
 npm install        # 安装依赖（首次或依赖变更后）
 npm start          # 开发预览，热更新，默认 http://localhost:3000
-npm run build      # 生产构建，产物在 build/
+npm run build      # 生产构建，产物在 build/；完成后自动执行 postbuild 体积预算检查
 npm run serve      # 预览构建产物
 npm run lint       # ESLint 检查
 npm run typecheck  # TypeScript 类型检查
 npm run og         # 重新生成全部文章分享图（需本机 Python + Pillow，本地脚本不参与 CI 构建）
 ```
+
+`npm run build` 完成后会自动执行 `postbuild`（`scripts/check-build-budget.js`），统计 `build/` 下的总产物体积、JS/CSS 总体积与最大单个 JS chunk，对比预算（总产物 ≤ 2.5 MiB、JS ≤ 1.2 MiB、CSS ≤ 200 KiB、单个 JS chunk ≤ 700 KiB）。超出阈值只在终端与 GitHub Actions 输出告警（`::warning` 注解），不阻断构建。
 
 ## 写文章
 
@@ -67,6 +90,7 @@ priority: 1       # 可选，仅决定首页精选区的卡片先后，数字小
 title / slug / date / tags 生成到 `static/img/og/<slug>.jpg`，只重做某一篇可加 `--only <slug>`），
 再把生成的图片与 `image: /img/og/<slug>.jpg` 一起提交。图片是构建期静态资源，CI 无需 Python。
 未配置 `image` 的文章自动沿用 `docusaurus.config.js` 的默认分享图 `static/img/og-image.jpg`。
+构建期由 `src/plugins/validateOgImages.js` 校验该字段：本地路径（如 `/img/og/<slug>.jpg`）必须对应 `static/` 下真实存在的文件，缺失会直接令构建失败（CI 同样拦截）；`http(s)://` 等外链跳过校验。
 
 **相关文章**：文章页底部的「相关文章」由 `src/plugins/relatedPosts.js` 在构建期按共享标签数自动计算
 （共享标签多的优先，同分取日期更新者，最多展示 2 篇），无需手工维护。
@@ -145,4 +169,4 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 
 ---
 
-_最后更新：2026-12-18_
+_最后更新：2026-12-28_

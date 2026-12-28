@@ -18,7 +18,10 @@ export default function BlogPostItemHeaderTitle({
   const TitleHeading = isBlogPostPage ? 'h1' : 'h2';
 
   return (
-    <TitleHeading className={clsx(styles.title, className)}>
+    <TitleHeading
+      className={clsx(styles.title, className)}
+      // 文章页 h1 作为视图过渡的共享元素目标（PostCard 标题 → 文章标题，见 usePostTitleTransition）
+      data-post-title={isBlogPostPage ? '' : undefined}>
       {isBlogPostPage ? title : <Link to={permalink}>{title}</Link>}
     </TitleHeading>
   );

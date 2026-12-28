@@ -15,8 +15,8 @@ export default tseslint.config(
   js.configs.recommended,
   tseslint.configs.recommended,
   {
-    // 站点配置与首页精选插件走 CommonJS，且需要 Node 全局对象
-    files: ['*.js', 'src/plugins/**/*.js'],
+    // 站点配置、插件与构建脚本走 CommonJS，且需要 Node 全局对象
+    files: ['*.js', 'src/plugins/**/*.js', 'scripts/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
       globals: {

@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  # PR 仅跑构建校验，跳过制品上传与部署
+  pull_request:
   # 允许在 Actions 标签页手动触发
   workflow_dispatch:
 
@@ -12,9 +14,9 @@ permissions:
   pages: write
   id-token: write
 
-# 同一时间只允许一个部署
+# 同一时间只允许一个部署；PR 各自独立并发组，避免互相取消或影响主分支部署
 concurrency:
-  group: pages
+  group: "${{ github.event_name == 'pull_request' && github.ref || 'pages' }}"
   cancel-in-progress: true
 
 jobs:
@@ -28,11 +30,27 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20.x
+          # 与仓库根目录 .nvmrc 保持一致（@docusaurus/core 3.10 要求 Node >= 20）
+          node-version: 22.x
           cache: npm
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Audit production dependencies (non-blocking)
+        # 仅告警不阻断：发现生产依赖漏洞或 audit 接口不可用时输出 warning 注解，继续后续构建
+        run: npm audit --omit=dev || echo "::warning title=npm audit::npm audit --omit=dev 返回非零（发现漏洞或审计不可用，详见上方日志），仅告警不阻断构建"
+
+      # npm ci 会先清空 node_modules，因此缓存必须在安装之后恢复；
+      # 缓存 Docusaurus Faster（Rspack）持久编译缓存，跨 CI 构建复用。
+      # key 同时纳入 package.json（含 browserslist），避免配置变更但 lock 未变时命中旧缓存。
+      - name: Cache Docusaurus persistent cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.cache
+          key: ${{ runner.os }}-docusaurus-cache-${{ hashFiles('package.json', 'package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-docusaurus-cache-
 
       - name: Lint
         run: npm run lint
@@ -51,21 +69,25 @@ jobs:
         run: npm run build
 
       - name: Verify GitHub Pages base path
-        # 防呆：确认构建产物确实按 /Fblog/ 子路径生成，避免环境变量未生效时发布坏站点
+        # 防呆：确认构建产物确实按 /Fblog/ 子路径生成，避免环境变量未生效时发布坏站点。
+        # 不依赖属性引号：启用 Docusaurus Faster 后 HTML 压缩会去掉引号（href=/Fblog/assets/...），
+        # 旧的 '"/Fblog/assets/' 断言会误判失败；这里用 = 后最多一个字符（引号或无）来匹配。
         run: |
-          if grep -q '"/assets/' build/index.html; then
-            echo '错误：build/index.html 仍包含根路径资源 "/assets/，FBLOG_SITE_BASE_URL 未生效' >&2
+          if grep -qE '(href|src)=.{0,1}/assets/' build/index.html; then
+            echo '错误：build/index.html 仍包含根路径资源 /assets/，FBLOG_SITE_BASE_URL 未生效' >&2
             exit 1
           fi
-          grep -q '"/Fblog/assets/' build/index.html
+          grep -qE '(href|src)=.{0,1}/Fblog/assets/' build/index.html
 
       - name: Upload Build Artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: build
 
   deploy:
     name: Deploy to GitHub Pages
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

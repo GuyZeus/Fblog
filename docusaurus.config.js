@@ -75,6 +75,28 @@ const config = {
   organizationName: 'GuyZeus',
   projectName: 'Fblog',
 
+  // Docusaurus v4 预备：逐条开启 future flag（每条单独提交，便于定位回归）。
+  // removeLegacyPostBuildHeadAttribute：移除旧的 postBuild({head}) API，
+  // 本站插件（robots.js）未使用 head 参数，开启后行为不变。
+  future: {
+    v4: {
+      removeLegacyPostBuildHeadAttribute: true,
+      // 关闭 MDX v1 兼容选项（v4 默认行为）。已核对 blog/ 与 docs/ 未使用
+      // HTML 注释、::: 告示、{#自定义id} 等 MDX1 语法，正文截断已用 {/* truncate */}。
+      mdx1CompatDisabledByDefault: true,
+      // 浏览器存储键自动加站点命名空间（theme → theme-<hash>），避免同域多站点键冲突。
+      // 副作用：手动选过明暗主题的访客，下次访问会回到系统默认（一次性）。
+      siteStorageNamespacing: true,
+      // 启用 Docusaurus Faster（v4 默认行为）：Rspack 打包 + SWC + Lightning CSS 等。
+      // 需依赖 @docusaurus/faster（已与套件同版本 3.10.2 固定安装）。
+      fasterByDefault: true,
+      // CSS 原生级联层（v4 默认行为）：Infima / 主题样式放入 @layer，custom.css 保持未分层优先级。
+      // 需配合 package.json 的现代 browserslist 目标，否则 postcss-preset-env 会把 @layer
+      // 降级为 :not(#\#) 特异性补丁，令 custom.css 覆盖失效。
+      useCssCascadeLayers: true,
+    },
+  },
+
   // 断链门禁：站内死链、失效锚点、Markdown 相对链接失效均令构建失败，
   // 避免坏链接随部署上线（如需临时放行，改回 'warn' 并在修复后恢复）。
   onBrokenLinks: 'throw',
@@ -94,6 +116,13 @@ const config = {
   // headTags 的 href 不会被 Docusaurus 自动加 baseUrl，需基于 baseUrl 手动拼接（根路径下与原绝对路径一致）；
   // theme-color 已在上方 metadata 中声明，此处不重复。
   headTags: [
+    // 首屏即告知浏览器本站同时支持明 / 暗两种配色：在样式表加载与 body 开头脚本
+    // 写入 data-theme 之前，画布底色 / 滚动条 / 表单控件就按系统偏好取色，减少暗色系统下的白闪。
+    // 不覆盖手动选择的主题：data-theme 写入后由 custom.css 的 :root[data-theme] 规则接管。
+    {
+      tagName: 'meta',
+      attributes: {name: 'color-scheme', content: 'light dark'},
+    },
     {
       tagName: 'link',
       attributes: {rel: 'manifest', href: `${baseUrl}site.webmanifest`},
@@ -169,6 +198,8 @@ const config = {
   plugins: [
     // 构建期生成 robots.txt：Sitemap 地址随 url / baseUrl 变化（主站根路径、GitHub Pages 子路径）
     require.resolve('./src/plugins/robots.js'),
+    // 构建期校验博客 front matter 的 image 指向 static/ 下真实文件，缺失即构建失败（CI Build 步骤同步生效）
+    require.resolve('./src/plugins/validateOgImages.js'),
     // 首页精选区数据源：读取 blog 文章 front matter 的 featured 标记
     [require.resolve('./src/plugins/featuredPosts.js'), {limit: 3}],
     // 文章页「相关文章」数据源：按共享标签数计算，无相关文章时不渲染

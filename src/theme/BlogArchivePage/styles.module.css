@@ -95,7 +95,6 @@
   background: var(--gz-pill-bg);
   border-color: var(--gz-pill-border);
   color: var(--gz-accent-text);
-  transform: translateX(3px);
   text-decoration: none;
 }
 
@@ -128,8 +127,9 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* 位移类动效默认关闭，仅在系统未要求「减少动效」时启用（颜色 / 背景过渡仍保留） */
+@media (prefers-reduced-motion: no-preference) {
   .itemLink:hover {
-    transform: none;
+    transform: translateX(3px);
   }
 }

@@ -29,7 +29,6 @@
 .card:focus-within {
   border-color: var(--ifm-color-primary);
   box-shadow: var(--gz-shadow-card-hover);
-  transform: translateY(-3px);
 }
 
 .card:hover::before,
@@ -66,6 +65,9 @@
   font-weight: 700;
   line-height: 1.45;
   letter-spacing: -0.01em;
+  /* 视图过渡共享元素（post-title）：宽度随文字收缩，避免标题快照在形变时被横向拉伸；
+     文字左对齐，收窄盒宽不改变观感 */
+  width: fit-content;
 }
 
 .titleLink {
@@ -143,12 +145,9 @@
   transition: transform 0.2s ease;
 }
 
-.card:hover .readMoreIcon,
-.card:focus-within .readMoreIcon {
-  transform: translateX(3px);
-}
-
-@media (max-width: 576px) {
+/* 容器查询：按所在的列表项（PostList 的 <li>，container-type: inline-size）宽度切换紧凑排版，
+   不再跟随视口；未开启容器查询的旧浏览器自动落回上方常规排版 */
+@container (max-width: 576px) {
   .card {
     padding: 1.1rem 1.05rem 1rem;
     border-radius: 14px;
@@ -159,14 +158,15 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* 位移类动效默认关闭，仅在系统未要求「减少动效」时启用（颜色 / 阴影过渡仍保留） */
+@media (prefers-reduced-motion: no-preference) {
   .card:hover,
   .card:focus-within {
-    transform: none;
+    transform: translateY(-3px);
   }
 
   .card:hover .readMoreIcon,
   .card:focus-within .readMoreIcon {
-    transform: none;
+    transform: translateX(3px);
   }
 }

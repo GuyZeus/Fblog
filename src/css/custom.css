@@ -5,11 +5,16 @@
  *
  * 结构约定：
  * 1. 设计变量（:root / :root[data-theme="dark"]）统一收敛在本文件顶部的 --gz-* 与 --ifm-* 令牌中；
+ *    明暗成对的 --gz-* 颜色用 light-dark(浅, 深)，只有 --ifm-*、阴影与代码高亮行仍在深色块覆写；
  * 2. 全局组件样式仅使用 Infima 稳定类名、稳定属性选择器或本站自定义类名；
  * 3. 页面级模块样式放在各自的 CSS Modules 中，不依赖 Docusaurus 哈希类名。
  */
 
 :root {
+  /* 浏览器原生 UI（画布底色、滚动条、表单控件）先跟随系统偏好；
+     data-theme 写入后由下方 :root[data-theme="light" / "dark"] 规则钉到实际生效的主题。 */
+  color-scheme: light dark;
+
   /* 主色（蓝）及其阶梯，对应原 --accent: #4263eb */
   --ifm-color-primary: #4263eb;
   --ifm-color-primary-dark: #3453d6;
@@ -22,46 +27,52 @@
   /* 次要紫，用于渐变强调 */
   --gz-purple: #7950f2;
   --gz-accent-gradient: linear-gradient(135deg, #4263eb 0%, #7950f2 100%);
+  /* 明暗成对颜色改用 light-dark(浅, 深)：随 color-scheme（即 data-theme）自动取值 */
   --gz-gradient-soft: linear-gradient(
     135deg,
-    rgba(66, 99, 235, 0.07) 0%,
-    rgba(121, 80, 242, 0.07) 100%
+    light-dark(rgba(66, 99, 235, 0.07), rgba(116, 192, 252, 0.08)) 0%,
+    light-dark(rgba(121, 80, 242, 0.07), rgba(121, 80, 242, 0.14)) 100%
   );
 
   /* 强调文字色：用于浅色底上的品牌色小字，保证对比度 ≥ 4.5:1 */
-  --gz-accent-text: #2f4dc9;
+  --gz-accent-text: light-dark(#2f4dc9, #a5d8ff);
 
   /* 大号渐变标题（首页 h1、404 数字等）：深色主题换用更亮的两端，确保清晰可读 */
-  --gz-title-gradient: linear-gradient(135deg, #4263eb 0%, #7950f2 100%);
+  --gz-title-gradient: linear-gradient(
+    135deg,
+    light-dark(#4263eb, #74c0fc) 0%,
+    light-dark(#7950f2, #b197fc) 100%
+  );
 
-  /* 卡片 / 边框 / 分隔线 / 阴影 */
-  --gz-card-bg: #ffffff;
-  --gz-border: #e4e7f1;
-  --gz-divider: #e9ecf4;
+  /* 卡片 / 边框 / 分隔线：颜色改为 light-dark(浅, 深)；
+     阴影不是 <color>，无法传给 light-dark()，仍在深色块里单独覆写 */
+  --gz-card-bg: light-dark(#ffffff, #1a1a25);
+  --gz-border: light-dark(#e4e7f1, #2b2b3c);
+  --gz-divider: light-dark(#e9ecf4, #262636);
   --gz-shadow-card-hover: 0 14px 34px rgba(35, 48, 110, 0.12);
 
-  /* 品牌浅色胶囊（标签、计数徽标、导航 hover 底） */
-  --gz-pill-bg: rgba(66, 99, 235, 0.08);
-  --gz-pill-border: rgba(66, 99, 235, 0.22);
-  --gz-pill-text: #2f4dc9;
-  --gz-badge-bg: rgba(66, 99, 235, 0.16);
-  --gz-badge-text: #273fae;
+  /* 品牌浅色胶囊（标签、计数徽标、导航 hover 底）：颜色用 light-dark(浅, 深)，hover 阴影仍在深色块覆写 */
+  --gz-pill-bg: light-dark(rgba(66, 99, 235, 0.08), rgba(116, 192, 252, 0.14));
+  --gz-pill-border: light-dark(rgba(66, 99, 235, 0.22), rgba(116, 192, 252, 0.3));
+  --gz-pill-text: light-dark(#2f4dc9, #a5d8ff);
+  --gz-badge-bg: light-dark(rgba(66, 99, 235, 0.16), rgba(116, 192, 252, 0.24));
+  --gz-badge-text: light-dark(#273fae, #cfe8ff);
   --gz-pill-hover-shadow: 0 4px 14px rgba(66, 99, 235, 0.28);
 
-  /* 首页 Hero 浅色光晕（非常淡，不影响文字对比度） */
-  --gz-hero-glow-a: rgba(66, 99, 235, 0.1);
-  --gz-hero-glow-b: rgba(121, 80, 242, 0.05);
+  /* 首页 Hero 光晕（非常淡，不影响文字对比度） */
+  --gz-hero-glow-a: light-dark(rgba(66, 99, 235, 0.1), rgba(116, 192, 252, 0.12));
+  --gz-hero-glow-b: light-dark(rgba(121, 80, 242, 0.05), rgba(121, 80, 242, 0.1));
 
   /* 正文排版细节 */
-  --gz-blockquote-bg: rgba(66, 99, 235, 0.05);
-  --gz-table-head-bg: #f1f4fb;
-  --gz-table-stripe-bg: #f8f9fd;
-  --gz-code-border: #e3e7f0;
-  --gz-inline-code-bg: rgba(201, 42, 42, 0.06);
-  --gz-inline-code-border: rgba(201, 42, 42, 0.14);
+  --gz-blockquote-bg: light-dark(rgba(66, 99, 235, 0.05), rgba(116, 192, 252, 0.07));
+  --gz-table-head-bg: light-dark(#f1f4fb, #1f1f2c);
+  --gz-table-stripe-bg: light-dark(#f8f9fd, #16161f);
+  --gz-code-border: light-dark(#e3e7f0, #2b2b3c);
+  --gz-inline-code-bg: light-dark(rgba(201, 42, 42, 0.06), rgba(255, 107, 107, 0.12));
+  --gz-inline-code-border: light-dark(rgba(201, 42, 42, 0.14), rgba(255, 107, 107, 0.25));
 
-  /* 页脚（始终为深色样式） */
-  --gz-footer-bg: #12121c;
+  /* 页脚（始终为深色样式，深色主题下略深一档） */
+  --gz-footer-bg: light-dark(#12121c, #0f0f17);
 
   /* 基础排版 */
   --ifm-code-font-size: 95%;
@@ -92,10 +103,19 @@
   --ifm-navbar-search-input-placeholder-color: #5f6672;
 }
 
+/* 让原生 UI 跟随实际生效的主题：data-theme 由 <body> 开头的内联脚本在首屏绘制前写入
+   （localStorage → 系统偏好 → light），因此浅色系统里手动选深色、深色系统里手动选浅色
+   都能拿到匹配的滚动条 / 表单控件 / 画布底色。未写入时（JS 未执行）保持 :root 的 light dark。 */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 /* ===== 深色主题，对应原 html[data-theme="dark"] =====
    选择器需带上 :root，才能压过 Infima 自带的 html[data-theme='dark']
    令牌（否则深色下的文字 / 背景 / 表面色会被主题默认值覆盖）。 */
 :root[data-theme="dark"] {
+  color-scheme: dark;
+
   --ifm-color-primary: #74c0fc;
   --ifm-color-primary-dark: #4eaefb;
   --ifm-color-primary-darker: #3aa3fa;
@@ -104,40 +124,11 @@
   --ifm-color-primary-lighter: #a5d8ff;
   --ifm-color-primary-lightest: #cfe8ff;
 
-  --gz-purple: #7950f2;
-  --gz-accent-gradient: linear-gradient(135deg, #4263eb 0%, #7950f2 100%);
-  --gz-gradient-soft: linear-gradient(
-    135deg,
-    rgba(116, 192, 252, 0.08) 0%,
-    rgba(121, 80, 242, 0.14) 100%
-  );
-
-  --gz-accent-text: #a5d8ff;
-  --gz-title-gradient: linear-gradient(135deg, #74c0fc 0%, #b197fc 100%);
-
-  --gz-card-bg: #1a1a25;
-  --gz-border: #2b2b3c;
-  --gz-divider: #262636;
+  /* 品牌色 / 卡片 / 边框 / 正文 / 页脚等成对颜色已改为 :root 中的 light-dark(浅, 深)，
+     随 color-scheme（data-theme）自动取值，这里只保留无法用 light-dark() 表达的阴影。 */
   --gz-shadow-card-hover: 0 16px 36px rgba(0, 0, 0, 0.55);
 
-  --gz-pill-bg: rgba(116, 192, 252, 0.14);
-  --gz-pill-border: rgba(116, 192, 252, 0.3);
-  --gz-pill-text: #a5d8ff;
-  --gz-badge-bg: rgba(116, 192, 252, 0.24);
-  --gz-badge-text: #cfe8ff;
   --gz-pill-hover-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-
-  --gz-hero-glow-a: rgba(116, 192, 252, 0.12);
-  --gz-hero-glow-b: rgba(121, 80, 242, 0.1);
-
-  --gz-blockquote-bg: rgba(116, 192, 252, 0.07);
-  --gz-table-head-bg: #1f1f2c;
-  --gz-table-stripe-bg: #16161f;
-  --gz-code-border: #2b2b3c;
-  --gz-inline-code-bg: rgba(255, 107, 107, 0.12);
-  --gz-inline-code-border: rgba(255, 107, 107, 0.25);
-
-  --gz-footer-bg: #0f0f17;
 
   --ifm-background-color: #0f0f17;
   --ifm-background-surface-color: #1a1a25;
@@ -157,9 +148,8 @@
 }
 
 /* ===== 可访问性与体验增强 ===== */
-html {
-  scroll-behavior: smooth;
-}
+/* 平滑滚动（scroll-behavior: smooth）属于位移动效，移到文件末尾「减少动态效果」的
+   @media (prefers-reduced-motion: no-preference) 里按需启用，默认保持浏览器原生即时滚动 */
 
 /* 键盘导航焦点可见，提升可访问性 */
 :focus-visible {
@@ -220,9 +210,7 @@ html {
   transition: transform 0.2s ease;
 }
 
-.navbar__brand:hover .navbar__logo {
-  transform: translateY(-1px);
-}
+/* 鼠标悬停时 Logo 上移 1px 的位移动效见文件末尾「减少动态效果」块（no-preference 才启用） */
 
 /* 导航链接：胶囊 hover 底 + 激活态渐变短下划线 */
 .navbar .navbar__link {
@@ -525,7 +513,8 @@ html:not(.plugin-pages)
   font-weight: 500;
 }
 
-/* 正文链接：hover 时渐变下划线，强化品牌色 */
+/* 正文链接：hover 时渐变下划线，强化品牌色
+   下划线出现这个最终状态在减少动效下也保留，只是「划出」的过渡动画放到末尾 no-preference 块里按需启用 */
 .markdown a {
   text-decoration: none;
   background-image: var(--gz-accent-gradient);
@@ -533,7 +522,6 @@ html:not(.plugin-pages)
   background-position: 0 100%;
   background-size: 0% 2px;
   padding-bottom: 1px;
-  transition: background-size 0.25s ease;
 }
 .markdown a:hover {
   background-size: 100% 2px;
@@ -702,7 +690,6 @@ aside.col--3 > nav.thin-scrollbar a[aria-current="page"] {
 .pagination-nav__link:hover {
   border-color: var(--ifm-color-primary);
   box-shadow: var(--gz-shadow-card-hover);
-  transform: translateY(-2px);
   text-decoration: none;
 }
 
@@ -766,7 +753,6 @@ a[rel='tag']:focus-visible {
   border-color: transparent;
   background: var(--gz-accent-gradient);
   color: #fff;
-  transform: translateY(-2px);
   box-shadow: var(--gz-pill-hover-shadow);
 }
 /* 计数徽标 */
@@ -856,7 +842,6 @@ html[class*='docusaurus-search-local'] section > article:hover,
 html[class*='docusaurus-search-local'] section > article:focus-within {
   border-color: var(--ifm-color-primary);
   box-shadow: var(--gz-shadow-card-hover);
-  transform: translateY(-2px);
 }
 
 html[class*='docusaurus-search-local'] section > article > h2 {
@@ -916,32 +901,66 @@ html[class*='docusaurus-search-local'] section > article mark {
   }
 }
 
-/* ===== 减少动态效果：统一关闭移动与动画（保留颜色反馈） ===== */
-@media (prefers-reduced-motion: reduce) {
+/* ===== 减少动态效果：默认静态，仅在系统未要求「减少动效」时按需启用位移动效 =====
+   不再用全局 * { animation-duration: 0.01ms !important } 一刀切压缩所有过渡：
+   - 位移类动效（transform 上浮 / 滑入、平滑滚动、正文链接下划线划出过渡）默认不生效，
+     统一写在 @media (prefers-reduced-motion: no-preference) 里作为 opt-in；
+   - 颜色 / 背景 / 边框 / 阴影 等非位移过渡继续保留；
+   - 关闭位移时元素仍保持最终静态布局：激活导航下划线 translateX(-50%) 属于静态居中定位，
+     留在原处即可，不再需要 !important 覆盖。 */
+@media (prefers-reduced-motion: no-preference) {
   html {
-    scroll-behavior: auto;
+    scroll-behavior: smooth;
   }
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .navbar__brand:hover .navbar__logo {
+    transform: translateY(-1px);
   }
 
-  .navbar__brand:hover .navbar__logo,
-  .navbar .navbar__link--active::after,
+  .markdown a {
+    transition: background-size 0.25s ease;
+  }
+
+  .pagination-nav__link:hover {
+    transform: translateY(-2px);
+  }
+
   a[rel='tag']:hover,
-  a[rel='tag']:focus-visible,
-  .pagination-nav__link:hover,
+  a[rel='tag']:focus-visible {
+    transform: translateY(-2px);
+  }
+
   html[class*='docusaurus-search-local'] section > article:hover,
   html[class*='docusaurus-search-local'] section > article:focus-within {
-    transform: none !important;
+    transform: translateY(-2px);
   }
+}
 
-  .navbar .navbar__link--active::after {
-    transform: translateX(-50%) !important;
+/* ===== 视图过渡（渐进增强）：列表卡片标题 → 文章页标题 =====
+   仅当浏览器支持 View Transitions 且系统未要求「减少动效」时，JS
+   （src/utils/usePostTitleTransition.ts）才会调用 document.startViewTransition；
+   不支持时直接执行普通 SPA 跳转、不产生过渡，以下规则不会生效。
+   - 共享元素名 post-title：文章页 h1[data-post-title] 常驻挂载（见 BlogPostItem/Header/Title），
+     被点击的列表卡片标题在点击时临时挂载，过渡结束后移除；
+   - 文本快照保持等比缩放（object-fit: contain），不随形变盒拉伸字形；
+   - 两侧标题元素都设了 width: fit-content（PostCard / Title 的 .title），快照贴合成文字盒。 */
+h1[data-post-title] {
+  view-transition-name: post-title;
+}
+
+::view-transition-old(post-title),
+::view-transition-new(post-title) {
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
+}
+
+/* 减少动效兜底：开启「减少动效」时取消全部视图过渡伪元素动画
+   （JS 侧已跳过 startViewTransition，这里再拦截一次，防止偏好切换或其它触发路径） */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

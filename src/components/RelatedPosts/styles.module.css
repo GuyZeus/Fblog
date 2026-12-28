@@ -1,5 +1,11 @@
 /* 文章页「相关文章」样式：呼应首页 postCard 与博客列表卡片，复用 --ifm-* / --gz-* 令牌适配明暗主题 */
 
+/* 尺寸容器：区块按自身可用宽度（而非视口宽度）切换两列 / 单列排版。
+   必须包在 section 外层，@container 才能查询到 .wrap 自身的间距与 .grid 列数。 */
+.container {
+  container-type: inline-size;
+}
+
 .wrap {
   margin-top: 2.5rem;
   padding-top: 1.5rem;
@@ -74,7 +80,6 @@
 .card:focus-within {
   border-color: var(--ifm-color-primary);
   box-shadow: var(--gz-shadow-card-hover);
-  transform: translateY(-3px);
 }
 
 .card:hover::before,
@@ -147,8 +152,10 @@
   border: 1px solid var(--gz-pill-border);
 }
 
-/* 窄屏：单列铺满，卡片间距收紧 */
-@media (max-width: 640px) {
+/* 容器查询：区块自身宽度 <= 600px 时单列铺满，卡片间距收紧。
+   旧断点是视口 <= 640px：在该区间文章列宽 = 视口宽 − 47px（滚动条 15 + 主列左右内边距 32），
+   对应列宽 593px，容器阈值取整为 600px（≈ 视口 647px），保持 670px 视口下仍为两列。 */
+@container (max-width: 600px) {
   .wrap {
     margin-top: 2rem;
     padding-top: 1.25rem;
@@ -162,9 +169,10 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* 位移类动效默认关闭，仅在系统未要求「减少动效」时启用（颜色 / 阴影过渡仍保留） */
+@media (prefers-reduced-motion: no-preference) {
   .card:hover,
   .card:focus-within {
-    transform: none;
+    transform: translateY(-3px);
   }
 }
