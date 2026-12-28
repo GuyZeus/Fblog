@@ -19,8 +19,9 @@ GuyZeus 的个人博客源码，基于 **Docusaurus 3.10.2**（React 19.3.1）�
 | ESLint / typescript-eslint | 10.17.0 / 8.77.0 | `npm run lint` |
 | `@easyops-cn/docusaurus-search-local` | 0.55.3 | 本地静态全文搜索 |
 | `@giscus/react` / `@mdx-js/react` / `prism-react-renderer` | 3.1.0 / 3.1.1 / 2.4.1 | 评论 / MDX / 代码高亮 |
+| 浏览器目标 | Chrome / Edge ≥ 125、Firefox ≥ 127、Safari / iOS ≥ 17.5 | `package.json` 的 `browserslist`；对齐 2026-12 的 Baseline Widely available，与站点使用的 `light-dark()`、`@layer` 支持范围一致 |
 
-构建已启用 Docusaurus v4 预备配置：`future.v4` 开启 `removeLegacyPostBuildHeadAttribute`、`mdx1CompatDisabledByDefault`、`siteStorageNamespacing`、`fasterByDefault`（`useCssCascadeLayers` 实测会令自定义样式覆盖失效，暂未开启）。
+构建已启用 Docusaurus v4 前置配置：`future.v4` 已开启全部 5 个 flag：`removeLegacyPostBuildHeadAttribute`、`mdx1CompatDisabledByDefault`、`siteStorageNamespacing`、`fasterByDefault`、`useCssCascadeLayers`。其中 `useCssCascadeLayers` 依赖 `package.json` 的现代 `browserslist` 目标（否则 `postcss-preset-env` 会把 `@layer` 降级为 `:not(#\#)` 特异性补丁，导致 `custom.css` 覆盖失效）；若未来需要支持更旧浏览器，需同步评估自定义样式覆盖方式。
 
 ## 目录结构
 
