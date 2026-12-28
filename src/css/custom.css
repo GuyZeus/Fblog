@@ -637,45 +637,7 @@ aside.col--3 > nav.thin-scrollbar a[aria-current="page"] {
   min-height: 150px;
 }
 
-/* ===== 页脚（始终深色）：间距、分隔与链接 hover 精修，不新增内容 ===== */
-.footer.footer--dark {
-  --ifm-footer-background-color: var(--gz-footer-bg);
-  --ifm-footer-color: #c9c9d9;
-  --ifm-footer-link-color: #c9c9d9;
-  --ifm-footer-link-hover-color: #ffffff;
-  --ifm-footer-title-color: #ffffff;
-  background-color: var(--gz-footer-bg);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.footer.footer--dark .footer__title {
-  margin-bottom: 0.85rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-
-.footer.footer--dark .footer__item {
-  margin-top: 0.55rem;
-}
-
-.footer.footer--dark .footer__link-item {
-  color: var(--ifm-footer-link-color);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.footer.footer--dark .footer__link-item:hover {
-  color: var(--ifm-footer-link-hover-color);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.footer.footer--dark .footer__copyright {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  color: #a9a9be;
-}
+/* ===== 页脚样式已迁移至 src/theme/Footer 自定义组件（styles.module.css） ===== */
 
 /* ===== 上一篇 / 下一篇与列表分页：统一品牌卡片按钮 ===== */
 .pagination-nav__link {
