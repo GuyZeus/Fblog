@@ -104,6 +104,7 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
    - `src/theme/BlogTagsPostsPage/index.tsx`：站内跳转的 `<Link href>` 改为 `to`；
    - 归档年份标题 `id={year}` 加前缀（如 `archive-2026`）；
    - 键盘走查 + axe（首页、列表、文章、归档、搜索）。
+   - **2026-12-28 已完成**：`5e63132`（原计划「去掉与 `Layout` 重复的 `<main>`」经核实不成立，保留 `<main>`；详见执行记录）。
 7. **性能小项**：首页 LCP 元素加 `fetchpriority="high"`；长列表评估 `content-visibility: auto`；`static/img/og/*.jpg` 与正文图评估转 WebP（保留 JPEG 兜底以兼容 og:image）。
 
 **出口标准**：明暗 + 减少动效 + 窄屏三套截图无回归；axe 无新增严重项。
@@ -124,6 +125,25 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-28 · P2-6 无障碍修正 + 键盘走查 + axe（分支 `chore/upgrade-p2`，`5e63132`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 改动范围 | `src/theme/BlogArchivePage/index.tsx`：年份标题 `id` 与 `<section aria-labelledby>` 统一加前缀 `archive-${year}`（如 `archive-2026`）；`src/theme/BlogTagsPostsPage/index.tsx`：站内跳转 `<Link href={tag.allTagsPath}>` 改为 `<Link to={tag.allTagsPath}>` |
+| `<main>` 核实（计划修正） | 原计划「`BlogArchivePage` 去掉与 `Layout` 重复的 `<main>`」不成立：Docusaurus 3.10.2 的 `@theme/Layout` 只渲染 `<div id="__docusaurus_skipToContent_fallback" class="main-wrapper …">`，不渲染 `<main>`（`SkipToContentLink` 源码明确优先聚焦 `main:first-of-type`，找不到才退回该 fallback div）；实测构建产物归档页只有 1 个 `<main>`，无重复。删掉会使归档页失去唯一主地标（axe `landmark-one-main`）且跳转链接失去首选目标，故**保留 `<main>` 未删** |
+| 产物核对 | 根路径构建：`build/blog/archive/index.html` 中 `<main>` 1 个、`id=archive-2026` 与 `aria-labelledby=archive-2026` 成对、无纯数字 `id=2026`；标签文章页 `allTagsLink` 渲染为 `href=/blog/tags`；子路径构建：`href=/Fblog/blog/tags`，归档仍为 `archive-2026`。子路径静态服务下点击「查看全部标签」→ `/Fblog/blog/`（`/blog/tags` 在 P1-C 已定为 `window.location.replace(useBaseUrl('/blog'))` 跳回博客列表，故为整页跳转，符合既有设计；`window.__marker` 随整页刷新重建） |
+| axe 扫描（axe-core 4.14.1，无头 Chrome 159，900×800，明/暗两套主题） | 首页 `/`、列表 `/blog`、文章 `/blog/a-nav`、归档 `/blog/archive`、标签 `/blog/tags/docusaurus`：明暗均 **0 violations**（passes：首页 40/38、列表 41/39、文章 41/39、归档 42/40、标签 40/38）；搜索 `/search?q=导航`：**无 serious / critical**，仅 2 项 **moderate**：`landmark-one-main`×1、`region`×1 —— 来源为搜索插件 `SearchPage` 只渲染 `<Layout><div class="container">…` 而没有 `<main>`（passes 37/35）。全部 6 页重复 id 0 个；首页/列表/文章/归档/标签 `main=1`、`h1=1` |
+| axe 人工复核项 | 全部页面 `incomplete` 仅 1 项：`color-contrast` 落在导航栏搜索框 `input`（axe 对带 transition/圆角输入框未自动判定）。手工计算对比度：浅色输入文字 15.33:1、占位符 5.20:1；深色输入文字 13.04:1、占位符 7.12:1，均 ≥ 4.5:1（AA 通过） |
+| 键盘走查（无头 Chrome CDP Tab，900×800） | Tab 序列：首页 18 项、列表 13 项、文章页进入 `GISCUS-WIDGET` 前 21 项（评论 iframe 内焦点在父文档不可见，CDP 下 `activeElement` 停在宿主元素；首轮完整走查共 27 项，含 10 个标题锚点、3 个标签、2 篇相关文章、分页与页脚）、归档 12 项、搜索 15 项（载入后焦点在 `autoFocus` 搜索框 → 10 条结果 → 页脚）；无键盘陷阱（到页尾后焦点离开文档或回到首个可聚焦项）。除文章页末尾第三方 `GISCUS-WIDGET` 自定义元素外，**所有 Tab 焦点均命中 `:focus-visible` 且有可见指示（自定义 `outline: 2px solid`）**；`GISCUS-WIDGET`（评论 iframe 宿主）无焦点环，属 giscus vendor 行为 |
+| 跳转链接与 Enter 激活 | 首页/列表/文章/归档首个 Tab 均落在「跳到主要内容」；聚焦后 Enter：页面滚动到主内容区（scrollY 60 / 18 / 92 / 0），随后一次 Tab 直接进入主内容第一个可聚焦项（首页→GitHub 社交按钮、列表→RSS 订阅、文章→作者链接、归档→首个归档条目）。注：Enter 后 `document.activeElement` 落回 `BODY`，系 vendor `SkipToContentLink` 的 `setAttribute('tabindex','-1') → focus() → removeAttribute('tabindex')` 在 Chrome 159 下移除属性即失焦（直接复测 `focusOk=true, activeAfterRemove='BODY'`），但顺序焦点起点已到 main，下一次 Tab 仍进入主内容；属 vendor 行为，未在本期 swizzle。Enter 激活：归档条目 → `/blog/github-pages-blog-online`（h1「Github 部署博客上线」）、搜索结果 → `/blog/a-nav`（h1「自制A-Nav导航站…」）均正常 |
+| 静态视觉回归 | 无头 Chrome 670×733 采 7 页 × 明暗 14 张 `after-p2h-hl` 对比 P2-5 基线 `after-p2g-hl`：**14/14 张 0 像素差异**；hover 读数与 P2-5 完全一致（本轮仅改 HTML 属性与 Link 属性，无样式变化） |
+| 构建 | lint 0 / typecheck 0；根路径与 `/Fblog/` 子路径构建均通过防呆校验（3/0 与 0/3），`robots.txt` Sitemap 随 baseUrl（`https://blog.guyzeus.top/sitemap.xml` / `https://guyzeus.github.io/Fblog/sitemap.xml`） |
+
+说明：
+
+- 搜索页 2 项 moderate（`landmark-one-main`、`region`）来自 `@easyops-cn/docusaurus-search-local` 的 `SearchPage` 组件（渲染在 `Layout` 的 `<div>` 内、无 `<main>`）；修复需 swizzle 插件页面组件（内部依赖插件相对路径模块），耦合高、超出本期范围，记录为遗留项（可选后续：包裹 `<main>` 或向插件上游反馈）。
+- 跳转链接焦点落回 body（vendor `removeAttribute('tabindex')` 导致）与 `GISCUS-WIDGET` 无焦点环同属 vendor 行为，均在走查记录中留痕，不影响本期验收（axe 无严重项、Tab 顺序与主内容可达）。
 
 ### 2026-12-28 · P2-5 视图过渡（可选）：卡片标题 → 文章标题（分支 `chore/upgrade-p2`，`ed27fcd`，未推送）
 
