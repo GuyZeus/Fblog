@@ -8,3 +8,9 @@
   flex-direction: column;
   gap: 1.15rem;
 }
+
+/* 每个列表项作为尺寸容器：卡片按自身可用宽度（而非视口宽度）切换常规 / 紧凑排版。
+   列表为单列且卡片撑满列表项，因此容器宽度即卡片宽度。 */
+.list > li {
+  container-type: inline-size;
+}

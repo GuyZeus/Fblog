@@ -142,7 +142,9 @@
   transition: transform 0.2s ease;
 }
 
-@media (max-width: 576px) {
+/* 容器查询：按所在的列表项（PostList 的 <li>，container-type: inline-size）宽度切换紧凑排版，
+   不再跟随视口；未开启容器查询的旧浏览器自动落回上方常规排版 */
+@container (max-width: 576px) {
   .card {
     padding: 1.1rem 1.05rem 1rem;
     border-radius: 14px;
