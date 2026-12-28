@@ -98,6 +98,7 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
    - **2026-12-28 已完成**：`f0f5ec5`；详见执行记录。
 5. **视图过渡（可选）**：列表卡片 → 文章页共享元素过渡；需包裹 `document.startViewTransition`、处理焦点归位、`prefers-reduced-motion` 降级；不支持时直接更新 DOM。
    - 验收：不支持的浏览器下行为不变。
+   - **2026-12-28 已完成**：`ed27fcd`；详见执行记录。
 6. **无障碍修正**：
    - `src/theme/BlogArchivePage/index.tsx`：去掉与 `Layout` 重复的 `<main>`；
    - `src/theme/BlogTagsPostsPage/index.tsx`：站内跳转的 `<Link href>` 改为 `to`；
@@ -123,6 +124,27 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 - 更换搜索方案（Algolia 等），与本次升级无关。
 
 ## 执行记录
+
+### 2026-12-28 · P2-5 视图过渡（可选）：卡片标题 → 文章标题（分支 `chore/upgrade-p2`，`ed27fcd`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 改动范围 | 新增 `src/utils/usePostTitleTransition.ts`（hook：`useHistory` 取自 `@docusaurus/router` 公开 API，不新增 `react-router-dom` 直接导入）；`src/components/PostCard/index.tsx`：h2 挂 ref、标题 `Link` 挂 `onClick`；`src/components/PostCard/styles.module.css`：`.title { width: fit-content }`；`src/theme/BlogPostItem/Header/Title/index.tsx`：文章页 h1 加 `data-post-title` 标记；`src/theme/BlogPostItem/Header/Title/styles.module.css`：`h1.title { width: fit-content }`；`src/css/custom.css`：`h1[data-post-title] { view-transition-name: post-title }`、`::view-transition-old/new(post-title)` 快照等比缩放、`@media (prefers-reduced-motion: reduce)` 取消全部 `::view-transition-*` 伪元素动画 |
+| 过渡方案 | 采用指南「动态列表项」方案：文章页 h1 常驻 `view-transition-name: post-title`，点击卡片时在来源 `<h2>` 上临时写内联同名，过渡 `finished` 后（含被跳过 / 失败）恢复原值；共享元素只做「卡片标题 → 文章 h1」一处（首页卡片与 RelatedPosts 卡片不改，避免定义过多过渡）。整个 SPA 更新包进 `document.startViewTransition`：回调内 `flushSync(() => history.push(href))`，并返回 `MutationObserver` 等待 `h1[data-post-title]` 出现的 Promise（Docusaurus `PendingNavigation` 先异步预载路由 chunk 再提交页面，同步回调拍不到新页面） |
+| 焦点归位 | 过渡 `finished`（成功/失败均走）后查询 `h1[data-post-title]`，设 `tabindex="-1"` 并 `focus({preventScroll: true})`；支持的浏览器在过渡结束后聚焦，降级路径在新页面 DOM 出现后聚焦；`preventScroll` 不打断路由切换的滚动复位 |
+| 降级 | ① `prefers-reduced-motion: reduce`：JS 侧 `matchMedia` 命中即跳过 `startViewTransition`，走普通 SPA 跳转；CSS 侧再加 `@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important } }` 兜底；② 不支持（`typeof document.startViewTransition !== 'function'`）或同步抛错：同一处理器里直接 `history.push(href)` + DOM 出现后聚焦，等价 `@docusaurus/Link` 的 SPA 跳转；③ 修饰键 / 非左键不拦截，保留新标签页等原生行为 |
+| 过渡实测（无头 Chrome 159，900×800，默认动效） | 点击首张卡片标题：`startViewTransition` 调用 1 次、无报错，产出 10 个伪元素动画；`::view-transition-group(post-title)` 关键帧 `width 431.45→747.95px`、`height 29.69→46.08px`、`translate (41, 264.6)→(16, 92)`（卡片标题盒 → 文章 h1 盒）；`old/new(post-title)` 为 250ms 淡出/淡入 + `plus-lighter`，root 同 250ms 默认交叉淡化；过渡中 `h1[data-post-title]` 的 computed `view-transition-name: post-title`；暂停在 125ms 的过渡中帧截图 `after-p2g/s1-mid-transition.png`，`finish()` 放行后终态 `finished=resolved`、URL `/blog/a-nav`、`scrollY=0`、焦点在文章 h1（`tabindex="-1"`）、`[style*="view-transition-name"]` 残留 0 |
+| 降级实测（无头 Chrome CDP 切换 / 删除 API） | ① `Emulation.setEmulatedMedia` 设 `prefers-reduced-motion: reduce`：点击后 `startViewTransition` 调用 0 次、URL → `/blog/a-nav`、焦点在文章 h1；另手动直接调 `document.startViewTransition` 验证 CSS 兜底：`document.getAnimations()` 为空、`::view-transition-group(root)` computed `animation-name: none / duration: 0s`；② 删除 `Document.prototype.startViewTransition`（`typeof` 为 `undefined`）：点击后正常 SPA 跳转、焦点在文章 h1、无 view-transition 动画、无内联残留；③ Ctrl+点击：URL 保持 `/blog`、`startViewTransition` 0 次、无内联残留；④ 相关文章卡片（非 PostCard）：`startViewTransition` 0 次、正常跳转（焦点不接管，保持原行为） |
+| 键盘与滚动 | 键盘 Enter 激活卡片标题：`startViewTransition` 1 次、过渡完成、焦点在文章 h1（`tabindex="-1"`）；先把 `/blog` 滚到 305px 再点最后一张卡片：过渡正常（10 个动画）、终态 `scrollY=0`、焦点在文章 h1 |
+| 标题宽度 / 静态视觉回归 | `width: fit-content` 生效：`/blog` 三张卡片 h2 宽 431 / 444 / 192px（短标题随文字收缩）；文章页 `/blog/github-pages-blog-online` h1 宽 332px（非全栏 748px），长标题 `/blog/a-nav` h1 单行 748px 占满可用宽度；无头 Chrome 670×733 采 7 页 × 明暗 14 张 `after-p2g-hl` 对比 P2-4 基线 `after-p2f-hl`：**14/14 张 0 像素差异**；hover 读数与 P2-4 完全一致 |
+| 构建 | lint 0 / typecheck 0；根路径与 `/Fblog/` 子路径构建均通过防呆校验（3/0 与 0/3）；`styles.c3daf435.css`（152,650 B）含 `h1[data-post-title]{view-transition-name:post-title}` 1 处、`::view-transition-old/new(post-title)` 各 1 处、reduce 三层 `animation:none!important` 3 处、`no-preference` 块仍 8 个；子路径静态服务（`/Fblog/` 前缀）下整套 8 项验证通过：卡片 href `/Fblog/blog/a-nav` → 过渡 10 个动画 → 终态 `/Fblog/blog/a-nav`、焦点文章 h1；`/Fblog/blog/github-pages-blog-online` 滚动点击后 `scrollY=0` |
+
+说明：
+
+- 过渡仅覆盖「列表页 / 标签页 PostCard 标题 → 文章页 h1」这一主内容共享元素；首页卡片、相关文章卡片、导航等链接保持原有普通 SPA 跳转（遵循指南「不要定义过多过渡」，也把改动面收紧在 `PostCard`）。
+- `useHistory` 来自 `@docusaurus/router`（Docusaurus 公开 API，内部转发 react-router-dom v5），未恢复 P1-C 清掉的 `react-router-dom` 直接依赖；若未来升级 Docusaurus v4 更换路由 API，只需改 `usePostTitleTransition.ts` 一处。
+- 过渡 CSS 只在真正调用 `startViewTransition` 时由浏览器用于伪元素树，静态页面零影响（14/14 像素一致）；兼容性为渐进增强：Baseline 2025-10-14（Chrome/Edge 111+、Safari 18+、Firefox 144+），不支持即退回普通 SPA 跳转。
+- 首次验证时发现只写了 `::view-transition-old/new(post-title)` 规则却漏了目标 h1 的 `view-transition-name: post-title`，表现为仅旧标题原地淡出、没有 `group(post-title)` 位移形变动画（6 个动画，只有 root 与 old(post-title)）；补上该规则后复测为 10 个动画且关键帧完整（记录中的数字为修复后结果）。
 
 ### 2026-12-28 · P2-4 容器查询（分支 `chore/upgrade-p2`，`f0f5ec5`，未推送）
 
