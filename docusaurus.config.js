@@ -231,7 +231,8 @@ const config = {
     ({
       colorMode: {
         defaultMode: 'light',
-        respectPrefersColorScheme: true,
+        // 只保留浅色 / 深色两态，去掉主题切换中的「跟随系统」第三态
+        respectPrefersColorScheme: false,
       },
       // 社交分享卡片图（OG / Twitter）：1200×630 JPEG，含站名与技术方向
       image: 'img/og-image.jpg',
