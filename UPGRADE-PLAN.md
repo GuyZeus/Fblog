@@ -145,7 +145,8 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 | 首次运行（`52271572629`） | [`pull_request` run](https://github.com/GuyZeus/Fblog/actions/runs/52271572629)：`Build Website` success，`Deploy to GitHub Pages` skipped；lint / typecheck 通过；子路径构建成功，postbuild 预算输出 81 文件 / 1.79 MiB（JS 927.47 KiB / CSS 118.89 KiB / 最大 chunk 550.33 KiB） |
 | 缓存首次保存 | 缓存步骤输出 `Cache not found for input keys: Linux-docusaurus-cache-94d656d4…, Linux-docusaurus-cache-`；job 结束后的 Post 步骤 `Cache saved with key: Linux-docusaurus-cache-94d656d44b4fc2692d1e9011b9919d16d188e71812063168415262b20b144f7d`（2,644,759 B，`refs/pull/6/merge`） |
 | `npm audit` 告警 | 审计步骤输出 46 vulnerabilities（10 moderate / 19 high / 17 critical）并生成 `##[warning] npm audit --omit=dev 返回非零…` 注解，步骤退出码 0，后续步骤继续执行 |
-| 待办 | 第二次 PR 运行核对缓存 exact key 命中与 warning 注解在 PR 检查页可见 |
+| 第二次运行（`52272884260`） | [`pull_request` run](https://github.com/GuyZeus/Fblog/actions/runs/52272884260)（`f2f6114`）：`Build Website` success（38s），`Deploy to GitHub Pages` skipped；缓存步骤 `Cache restored successfully` / `Cache restored from key: Linux-docusaurus-cache-94d656d44b4fc2692d1e9011b9919d16d188e71812063168415262b20b144f7d`（exact key 命中）；审计步骤再次生成 `##[warning]` 注解且退出 0 |
+| 备注 | 运行日志出现 GitHub 官方弃用提示：`actions/checkout@v4`、`actions/setup-node@v4`、`actions/cache@v4` 目标 Node 20 被 runner 强制以 Node 24 运行（仅提示不失败；仓库已有 Dependabot PR #2 升级 github-actions 组） |
 
 ### 2026-12-28 · 遗留项清理 5：开启 `useCssCascadeLayers`（分支 `chore/upgrade-p2`，`cf2e570`，未推送）
 
