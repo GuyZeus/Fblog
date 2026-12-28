@@ -194,6 +194,8 @@ const config = {
   plugins: [
     // 构建期生成 robots.txt：Sitemap 地址随 url / baseUrl 变化（主站根路径、GitHub Pages 子路径）
     require.resolve('./src/plugins/robots.js'),
+    // 构建期校验博客 front matter 的 image 指向 static/ 下真实文件，缺失即构建失败（CI Build 步骤同步生效）
+    require.resolve('./src/plugins/validateOgImages.js'),
     // 首页精选区数据源：读取 blog 文章 front matter 的 featured 标记
     [require.resolve('./src/plugins/featuredPosts.js'), {limit: 3}],
     // 文章页「相关文章」数据源：按共享标签数计算，无相关文章时不渲染
