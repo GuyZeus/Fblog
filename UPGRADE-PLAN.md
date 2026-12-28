@@ -136,6 +136,15 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 
 ## 执行记录
 
+### 2026-12-28 · 遗留项清理 2：CI 缓存 `node_modules/.cache`（分支 `chore/upgrade-p2`，`029ceb8`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 改动 | `.github/workflows/deploy.yml` 新增 `actions/cache@v4` 步骤，缓存 `node_modules/.cache`（Rspack 持久编译缓存）；`key` 为 `${{ runner.os }}-docusaurus-cache-${{ hashFiles('package-lock.json') }}`，`restore-keys` 回退到同前缀 |
+| 放置位置 | 位于 `npm ci` 之后：`npm ci` 会先清空 `node_modules`，提前恢复会被删掉；步骤顺序 Checkout → Setup Node → Install dependencies → Cache Docusaurus persistent cache → Lint → Type check → Build website → Verify GitHub Pages base path → Upload Build Artifact |
+| 本地核对 | `js-yaml` 解析 workflow 通过；本地构建后 `node_modules/.cache/rspack` 目录存在（持久缓存实际写入路径） |
+| 验证限制 | 分支未推送，GitHub Actions 未实际运行；缓存命中/保存效果需首次 CI 运行确认。本次不改站点代码与产物，沿用根路径构建与 14/14 视觉基线 |
+
 ### 2026-12-28 · 遗留项清理 1：删除 `babel.config.js`（分支 `chore/upgrade-p2`，`5fb5522`，未推送）
 
 | 项 | 结果 |
