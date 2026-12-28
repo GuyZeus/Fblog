@@ -36,9 +36,13 @@ function Year({year, posts}: YearGroup): ReactNode {
   const formatDate = (date: string | Date) =>
     dateTimeFormat.format(new Date(date));
 
+  // 年份 id 加 archive- 前缀：避免纯数字 id（如 2026）与页面内其它锚点 / 第三方脚本冲突，
+  // 同时 aria-labelledby 与标题 id 保持一一对应
+  const yearHeadingId = `archive-${year}`;
+
   return (
-    <section className={styles.yearSection} aria-labelledby={year}>
-      <h2 className={styles.yearTitle} id={year}>
+    <section className={styles.yearSection} aria-labelledby={yearHeadingId}>
+      <h2 className={styles.yearTitle} id={yearHeadingId}>
         {year}
       </h2>
       <ul className={styles.list}>

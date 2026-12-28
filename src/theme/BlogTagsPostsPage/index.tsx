@@ -43,7 +43,7 @@ function BlogTagsPostsPageContent({
         {tag.description && (
           <p className={styles.description}>{tag.description}</p>
         )}
-        <Link className={styles.allTagsLink} href={tag.allTagsPath}>
+        <Link className={styles.allTagsLink} to={tag.allTagsPath}>
           <ArrowLeftIcon className={styles.allTagsIcon} />
           <Translate
             id="theme.tags.tagsPageLink"
