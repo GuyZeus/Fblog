@@ -136,6 +136,15 @@ $env:FBLOG_SITE_URL='https://guyzeus.github.io'; $env:FBLOG_SITE_BASE_URL='/Fblo
 
 ## 执行记录
 
+### 2026-12-28 · 遗留项清理 3：0.5 `npm audit` CI 非阻断步骤（分支 `chore/upgrade-p2`，`6a69e2b`，未推送）
+
+| 项 | 结果 |
+|---|---|
+| 改动 | `.github/workflows/deploy.yml` 在 `npm ci` 后新增 `Audit production dependencies (non-blocking)`：`npm audit --omit=dev \|\| echo "::warning title=npm audit::…"`，仅输出告警注解、始终退出 0，不阻断 Lint / Type check / Build |
+| 本地实测 | 本机默认 registry 为 npmmirror，不支持 audit；切官方 registry（`npm_config_registry=https://registry.npmjs.org`）运行 `npm audit --omit=dev`：退出码 1，**46 个漏洞（10 moderate / 19 high / 17 critical）**，涉及生产依赖树 1324 个包 |
+| 直接依赖与修复判断 | 直接依赖中 `@docusaurus/core`（critical）、`@docusaurus/preset-classic`（critical）、`@easyops-cn/docusaurus-search-local`（high）；核对官方 registry，`@docusaurus/core` 最新稳定版即 `3.10.2`、`docusaurus-search-local` 最新即 `0.55.3`，均无更高修复版本；`npm audit fix --force` 建议降级到 `@docusaurus/core@3.7.0`（破坏性变更，不采用）。多数为构建工具链传递依赖（webpack-dev-server、tinypool、cheerio、js-yaml 等），站点为纯静态产物、无 Node 运行时服务，先按计划仅告警并随上游版本再评估 |
+| 验证 | `js-yaml` 解析 workflow 通过，步骤顺序 Checkout → Setup Node → Install dependencies → Audit production dependencies (non-blocking) → Cache Docusaurus persistent cache → Lint → Type check → Build website → Verify GitHub Pages base path → Upload Build Artifact；分支未推送，GitHub Actions 实际运行待首次 CI 确认；无站点代码改动，沿用现有构建与 14/14 视觉基线 |
+
 ### 2026-12-28 · 遗留项清理 2：CI 缓存 `node_modules/.cache`（分支 `chore/upgrade-p2`，`029ceb8`，未推送）
 
 | 项 | 结果 |
